@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Piu · Sua ave não vai te avisar que está doente</title>
+  <meta name="description" content="Checklist diário feito para a espécie da sua ave, lembretes e uma IA especialista em aves. R$ 17,90.">
+  <meta name="theme-color" content="#16452F">
+  <meta property="og:title" content="Piu · Sua ave não vai te avisar que está doente">
+  <meta property="og:description" content="Checklist diário da espécie, lembretes e uma IA especialista em aves.">
+  <meta property="og:image" content="/vendas/img/video-capa.jpg">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Kalam:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendas/vendas.css">
+</head>
+<body>
+  <div class="faixa">Para calopsita, periquito, agapornis, canário, papagaio e mais</div>
+
+  <header class="hero">
+    <h1>Sua ave nunca vai te avisar que está <em>doente</em>.</h1>
+    <p class="lead">Por instinto, ela esconde a dor. O Piu te mostra o que ela precisa hoje, e te lembra se faltar alguma coisa.</p>
+
+    <div class="demo" id="demo">
+      <p class="demo-label">Teste agora: o checklist de hoje da sua ave</p>
+      <div class="especies" role="radiogroup" aria-label="Espécie da sua ave" id="especies"></div>
+
+      <div class="poleiro">
+        <div class="balao" id="balao" aria-live="polite">Tô com sede!</div>
+        <div class="ave" id="ave" aria-hidden="true"></div>
+      </div>
+
+      <div class="folha">
+        <span class="fita" aria-hidden="true"></span>
+        <div class="folha-topo">
+          <span id="dia">Hoje</span>
+          <span class="conta" id="conta">0 de 0</span>
+        </div>
+        <ul class="itens" id="itens"></ul>
+        <p class="folha-nota" id="nota">Esse é o checklist de verdade de hoje. Amanhã ele muda.</p>
+      </div>
+    </div>
+
+    <a class="cta" data-checkout href="#oferta">Quero o Piu por R$ 17,90</a>
+    <p class="cta-sub">Acesso imediato no celular · Pix ou cartão</p>
+  </header>
+
+  <section class="dor">
+    <div class="wrap">
+      <h2>Quando o sinal aparece, a doença já começou faz tempo.</h2>
+      <p>Na natureza, ave fraca vira presa. Por isso ela disfarça: continua no poleiro, come um pouco, canta menos. Quem percebe primeiro é quem tem rotina.</p>
+      <ul class="duvidas">
+        <li>Será que eu troquei a água hoje?</li>
+        <li>Ela comeu ou só tem casca no pote?</li>
+        <li>Aquela fruta podia?</li>
+      </ul>
+      <p>Essas dúvidas não são descuido. É que ninguém te deu a lista do que fazer, dia por dia, para a espécie que você tem.</p>
+    </div>
+  </section>
+
+  <section class="video-sec">
+    <div class="wrap">
+      <h2>Veja o Piu funcionando</h2>
+      <div class="video">
+        <video src="/vendas/piu-video.mp4" poster="/vendas/img/video-capa.jpg" controls playsinline preload="none"></video>
+      </div>
+    </div>
+  </section>
+
+  <section class="recursos">
+    <div class="wrap">
+      <h2>O que tem no Piu</h2>
+      <p class="sec-sub">Telas do app de verdade. Arraste para o lado.</p>
+    </div>
+    <div class="telas" tabindex="0" aria-label="Telas do app">
+      <figure><img src="/vendas/img/tela-ave.jpg" alt="Tela inicial com a calopsita virtual Pipoca e as barrinhas de fome, água, saúde, alegria e limpeza" loading="lazy" width="520" height="995"><figcaption><strong>Sua ave vira o bichinho</strong> Ela fica feliz quando você cuida dela de verdade, e pede o que falta.</figcaption></figure>
+      <figure><img src="/vendas/img/tela-checklist.jpg" alt="Checklist de hoje com água, alimentação e verdura marcados" loading="lazy" width="520" height="995"><figcaption><strong>Checklist que muda todo dia</strong> Água, comida, verdura, fruta, cálcio, banho, sol, limpeza. Na frequência certa para a espécie.</figcaption></figure>
+      <figure><img src="/vendas/img/tela-lembrete.jpg" alt="Notificação: Pipoca ainda precisa de você, faltam 4 cuidados hoje" loading="lazy" width="520" height="995"><figcaption><strong>Lembrete às 18h e 20h</strong> Se faltar algum cuidado, o celular avisa. E chega uma dica nova a cada 2 horas.</figcaption></figure>
+      <figure><img src="/vendas/img/tela-vet.jpg" alt="Conversa com a Dra. Pena, IA especialista em aves, sobre uma calopsita arrepiada" loading="lazy" width="520" height="995"><figcaption><strong>Dra. Pena, IA especialista em aves</strong> Tire dúvidas sobre alimentação, comportamento e sinais de alerta, a qualquer hora.</figcaption></figure>
+      <figure><img src="/vendas/img/tela-receitas.jpg" alt="Aba Aprender com receitas: farofa de ovo, espetinho, sementes germinadas e picolé" loading="lazy" width="520" height="995"><figcaption><strong>Aulas e receitas</strong> Farofa de ovo, germinados, petiscos de forrageamento e a lista do que nunca dar.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="passos">
+    <div class="wrap">
+      <h2>Como você começa</h2>
+      <ol>
+        <li><strong>Escolha a sua ave</strong> Espécie, nome e cor das penas. Ela aparece na tela.</li>
+        <li><strong>Ative os lembretes</strong> Um toque e o celular passa a avisar.</li>
+        <li><strong>Marque os cuidados do dia</strong> Leva poucos minutos. Ela agradece aqui e na gaiola.</li>
+      </ol>
+      <p class="nota-mao">Funciona no Android e no iPhone, direto da tela inicial. Não precisa baixar na loja.</p>
+    </div>
+  </section>
+
+  <section class="oferta" id="oferta">
+    <div class="wrap">
+      <div class="etiqueta">
+        <span class="furo" aria-hidden="true"></span>
+        <h2>Piu completo</h2>
+        <ul class="inclui">
+          <li>Checklist diário para 8 espécies e outras aves</li>
+          <li>Lembretes e dicas no celular</li>
+          <li>Dra. Pena, IA especialista em aves</li>
+          <li>Aulas, receitas e lista de perigos</li>
+          <li>Acompanhamento de peso</li>
+        </ul>
+        <p class="preco"><small>R$</small>17,90</p>
+        <a class="cta" data-checkout href="#oferta">Quero o Piu</a>
+        <p class="cta-sub">Pix ou cartão · acesso chega no seu e-mail</p>
+      </div>
+      <div class="garantia">
+        <strong>7 dias para testar</strong>
+        <p>Se não gostar, peça o reembolso em até 7 dias e devolvemos o valor.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="wrap">
+      <h2>Perguntas</h2>
+      <details><summary>Funciona no iPhone?</summary><p>Funciona. No iPhone, abra o link no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". As notificações funcionam a partir do iOS 16.4.</p></details>
+      <details><summary>Preciso baixar na Play Store ou App Store?</summary><p>Não. O Piu abre pelo navegador e você instala na tela inicial com um toque.</p></details>
+      <details><summary>Minha espécie está no app?</summary><p>Calopsita, periquito-australiano, agapornis, canário, papagaio-verdadeiro, ring-neck, mandarim e jandaia/aratinga têm checklist próprio. Para outras aves existe a opção "Outra ave".</p></details>
+      <details><summary>A IA substitui o veterinário?</summary><p>Não. A Dra. Pena orienta e ajuda a reconhecer sinais de alerta, mas não examina a ave nem receita remédio. Em emergência, ela vai te dizer para procurar um veterinário de aves.</p></details>
+      <details><summary>Como recebo o acesso?</summary><p>Assim que o pagamento é aprovado, o link de acesso chega no seu e-mail. No Pix, a aprovação leva poucos segundos.</p></details>
+    </div>
+  </section>
+
+  <section class="fim">
+    <div class="wrap">
+      <h2>Cuidar bem não é sorte. É rotina.</h2>
+      <a class="cta" data-checkout href="#oferta">Quero o Piu por R$ 17,90</a>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>O Piu ajuda na rotina de cuidados e não substitui a consulta com um veterinário de aves.</p>
+  </footer>
+
+  <a class="barra" data-checkout href="#oferta" id="barra" aria-hidden="true" tabindex="-1">
+    <span>Piu completo <b>R$ 17,90</b></span><span class="barra-btn">Quero</span>
+  </a>
+
+  <script type="module" src="/vendas/vendas.js"></script>
+</body>
+</html>
