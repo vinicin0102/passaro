@@ -328,6 +328,7 @@ export function notificationFor({ speciesId, birdName, hour, dateKey, pendingCou
 export const LESSONS = [
   {
     id: 'primeiros-dias',
+    icon: '🎓',
     title: 'Os primeiros 30 dias com sua ave',
     duration: '6 min',
     level: 'Iniciante',
@@ -341,6 +342,7 @@ export const LESSONS = [
   },
   {
     id: 'fezes',
+    icon: '🔬',
     title: 'Como ler as fezes da sua ave',
     duration: '4 min',
     level: 'Essencial',
@@ -354,6 +356,7 @@ export const LESSONS = [
   },
   {
     id: 'alerta',
+    icon: '🚨',
     title: 'Sinais de alerta: quando correr pro veterinário',
     duration: '5 min',
     level: 'Essencial',
@@ -367,7 +370,24 @@ export const LESSONS = [
     ],
   },
   {
+    id: 'brinquedos',
+    icon: '🧸',
+    title: 'Brinquedos contra estresse e tédio',
+    duration: '5 min',
+    level: 'Essencial',
+    videoUrl: '',
+    body: [
+      'Na natureza, a ave passa o dia procurando comida e roendo coisas. Na gaiola, sem nada pra fazer, o tédio vira estresse: gritaria, ave arrancando as próprias penas, roendo o poleiro sem parar.',
+      'Tenha 3 tipos de brinquedo: para destruir (papelão sem tinta, palha, madeira macia), para procurar comida (petisco escondido) e para escalar e balançar (cordas de algodão, balanço).',
+      'Brinquedo caseiro em 1 minuto: coloque umas sementes dentro de um rolo de papel higiênico e dobre as pontas. Ela vai rasgar para achar o petisco.',
+      'Faça rodízio: deixe 3 ou 4 brinquedos na gaiola e troque toda semana pelos que estavam guardados. Brinquedo novo prende mais a atenção.',
+      'Segurança: nada de tinta, cola, purpurina, fio solto ou argola por onde a cabeça passe. O tamanho deve combinar com o bico da sua ave.',
+      'Se a ave arranca penas mesmo com brinquedos e rotina, pode ser doença: vale uma consulta com veterinário de aves.',
+    ],
+  },
+  {
     id: 'sol',
+    icon: '☀️',
     title: 'Banho de sol do jeito certo',
     duration: '3 min',
     level: 'Iniciante',
@@ -386,7 +406,39 @@ export const LESSONS = [
 // ---------------------------------------------------------------------------
 export const RECIPES = [
   {
+    id: 'calcio-casca',
+    icon: '🦴',
+    title: 'Cálcio caseiro de casca de ovo',
+    time: '25 min',
+    forWhom: 'Todas as espécies, para ossos e bico fortes; fêmeas que botam ovos precisam ainda mais',
+    ingredients: ['Cascas de 3 ovos', 'Água para ferver', 'Pilão ou liquidificador seco'],
+    steps: [
+      'Lave bem as cascas e ferva por 10 minutos para eliminar bactérias.',
+      'Escorra e deixe secar no forno baixo (cerca de 150 °C) por 10 minutos, até ficarem quebradiças.',
+      'Triture até virar um pó bem fino, sem pontas.',
+      'Polvilhe uma pitada sobre a farofa ou as verduras, 2 a 3 vezes por semana.',
+      'Guarde o pó num pote fechado e seco por até 1 mês.',
+    ],
+    warning: 'Use só uma pitada: cálcio em excesso também faz mal. Não substitui o osso de siba ou o bloco mineral, e sem sol direto ela não absorve bem o cálcio. Fêmea botando ovo mole ou sem casca precisa de veterinário.',
+  },
+  {
+    id: 'penas-fortes',
+    icon: '🪶',
+    title: 'Mix para penas fortes',
+    time: '15 min',
+    forWhom: 'Todas as espécies; na muda e quando as penas estão fracas ou quebradiças',
+    ingredients: ['1 ovo cozido (12 min)', '1 colher (sopa) de abóbora cozida sem sal, amassada', '1 colher (sopa) de sementes germinadas', '1 pitada de linhaça moída'],
+    steps: [
+      'A pena é feita de proteína: pique o ovo cozido bem miudinho, com a clara e a gema.',
+      'Misture a abóbora amassada (vitamina A, que ajuda pele e penas).',
+      'Junte as sementes germinadas e a pitada de linhaça.',
+      'Sirva 1 colher (chá) por ave, 2 a 3 vezes por semana; na muda, pode ser dia sim, dia não.',
+    ],
+    warning: 'Retire o que sobrar depois de 2 horas. Pena quebradiça, falhada ou com listras pode vir da alimentação, mas também de ácaros, fungos ou doença: se não melhorar na próxima muda, ou se a ave arrancar as penas, leve a um veterinário de aves.',
+  },
+  {
     id: 'farofa-ovo',
+    icon: '🥚',
     title: 'Farofa de ovo caseira',
     time: '20 min',
     forWhom: 'Todas as espécies; ótima na muda de penas e reprodução',
@@ -401,6 +453,7 @@ export const RECIPES = [
   },
   {
     id: 'espetinho',
+    icon: '🍢',
     title: 'Espetinho de forrageamento',
     time: '10 min',
     forWhom: 'Calopsitas, periquitos, agapornis, ring-necks e papagaios',
@@ -415,6 +468,7 @@ export const RECIPES = [
   },
   {
     id: 'germinados',
+    icon: '🌱',
     title: 'Sementes germinadas',
     time: '2 dias (com 5 min de trabalho)',
     forWhom: 'Todas as espécies',
@@ -429,6 +483,7 @@ export const RECIPES = [
   },
   {
     id: 'picole',
+    icon: '🧊',
     title: 'Picolé refrescante para dias quentes',
     time: '5 min + congelador',
     forWhom: 'Todas as espécies',

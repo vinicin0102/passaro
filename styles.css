@@ -261,6 +261,7 @@ p { margin: 0; }
 .video-placeholder { border-radius: 16px; background: var(--green-2); color: var(--green); padding: 26px; text-align: center; font-weight: 800; }
 .sheet-body ol, .sheet-body ul { padding-left: 22px; }
 .sheet-body li + li { margin-top: 6px; }
+.sheet-body > h2:first-child { padding-right: 44px; }
 
 /* ---------- Profile ---------- */
 .profile-bird { display: flex; align-items: center; gap: 14px; }

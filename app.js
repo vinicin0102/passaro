@@ -743,13 +743,13 @@ function renderLearn() {
   if (learnSeg === 'aulas') {
     list = LESSONS.map((l, i) => `
       <button class="card list-card" data-lesson="${l.id}">
-        <span class="list-thumb" style="background:${thumbs[i % 4]}" aria-hidden="true">${['🎓', '🔬', '🚨', '☀️'][i % 4]}</span>
+        <span class="list-thumb" style="background:${thumbs[i % 4]}" aria-hidden="true">${l.icon || ['🎓', '🔬', '🚨', '☀️'][i % 4]}</span>
         <span><h3>${esc(l.title)}</h3><span class="small muted">${esc(l.level)} · ${esc(l.duration)}${l.videoUrl ? ' · vídeo' : ''}</span></span>
       </button>`).join('');
   } else if (learnSeg === 'receitas') {
     list = RECIPES.map((r, i) => `
       <button class="card list-card" data-recipe="${r.id}">
-        <span class="list-thumb" style="background:${thumbs[(i + 1) % 4]}" aria-hidden="true">${['🥚', '🍢', '🌱', '🧊'][i % 4]}</span>
+        <span class="list-thumb" style="background:${thumbs[(i + 1) % 4]}" aria-hidden="true">${r.icon || ['🥚', '🍢', '🌱', '🧊'][i % 4]}</span>
         <span><h3>${esc(r.title)}</h3><span class="small muted">${esc(r.time)}</span></span>
       </button>`).join('');
   } else {
