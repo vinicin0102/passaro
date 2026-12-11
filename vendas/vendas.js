@@ -3,7 +3,7 @@ import { getSpecies, buildChecklist } from '/shared/data.js';
 
 // Link do checkout (Cakto). Enquanto estiver vazio, os botões levam até a oferta.
 // Os parâmetros da URL (utm_*, fbclid...) são repassados ao checkout.
-const CHECKOUT = '';
+const CHECKOUT = 'https://pay.cakto.com.br/6sx39z8_1449922';
 
 const CHIPS = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia'];
 const SHORT_NAME = { periquito: 'Periquito', papagaio: 'Papagaio', jandaia: 'Jandaia' };
