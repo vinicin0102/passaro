@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Piu · cuidando da sua ave</title>
+  <meta name="description" content="Seu bichinho virtual é a sua ave de verdade: checklist diário de cuidados, dicas e uma IA veterinária especialista em aves.">
+  <meta name="theme-color" content="#2F8F5B">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Piu">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="app" aria-live="polite"></div>
+
+  <nav id="tabbar" class="tabbar" hidden>
+    <button data-tab="home" class="tab is-active"><span class="tab-ico" aria-hidden="true">🐦</span><span>Minha ave</span></button>
+    <button data-tab="vet" class="tab"><span class="tab-ico" aria-hidden="true">🩺</span><span>Vet IA</span></button>
+    <button data-tab="learn" class="tab"><span class="tab-ico" aria-hidden="true">📚</span><span>Aprender</span></button>
+    <button data-tab="profile" class="tab"><span class="tab-ico" aria-hidden="true">⚙️</span><span>Perfil</span></button>
+  </nav>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true">
+      <button class="sheet-close" data-close aria-label="Fechar">✕</button>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
