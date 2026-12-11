@@ -173,7 +173,32 @@ function linkCheckout() {
 function ligarCheckout() {
   const link = linkCheckout();
   if (!link) return;
-  document.querySelectorAll('[data-checkout]').forEach((a) => { a.href = link; });
+  document.querySelectorAll('[data-checkout]').forEach((a) => {
+    a.href = link;
+    // Meta Pixel: clique em qualquer botão de compra
+    a.addEventListener('click', () => {
+      if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: 'Piu', content_ids: ['piu'], content_type: 'product', value: 17.90, currency: 'BRL', num_items: 1 });
+    });
+  });
+}
+
+// ---------- sinais de interesse para o pixel ----------
+function ligarSinais() {
+  if (!window.fbq) return;
+  // assistiu o vídeo da página
+  const video = document.querySelector('video');
+  if (video) video.addEventListener('play', () => fbq('trackCustom', 'AssistiuVideo'), { once: true });
+  // leu até a oferta
+  const oferta = $('oferta');
+  if (oferta && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { fbq('trackCustom', 'ViuOferta'); io.disconnect(); }
+    });
+    io.observe(oferta);
+  }
+  // testou o checklist de demonstração
+  const demo = $('demo');
+  if (demo) demo.addEventListener('click', () => fbq('trackCustom', 'TestouDemo'), { once: true });
 }
 
 // ---------- barra fixa ----------
@@ -201,4 +226,5 @@ function ligarBarra() {
 renderChips();
 montar();
 ligarCheckout();
+ligarSinais();
 ligarBarra();
