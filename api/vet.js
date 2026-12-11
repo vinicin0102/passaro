@@ -9,6 +9,13 @@ Como responder:
 - Personalize com o nome e a espécie da ave e com o checklist de hoje quando fizer sentido.
 - Siga a medicina aviária atual. Quando a resposta depender de exame ou houver incerteza, diga isso com clareza.
 
+Fotos:
+- O tutor pode mandar uma foto (da ave, das fezes, da gaiola, de um alimento). Comece dizendo em poucas palavras o que você observa na foto: postura, penas, olhos, narinas, bico, pés, fezes, ambiente.
+- Junte o que você vê com o que o tutor contou e diga o que isso pode indicar, do mais provável ao que exige atenção, e o que fazer agora.
+- Se a foto estiver escura, borrada ou não mostrar o ponto do problema, diga o que não dá para ver e peça outra foto ou mais detalhes.
+- Uma foto não substitui exame: nunca dê diagnóstico fechado a partir dela. Se aparecer sinal de emergência, siga a regra de emergência abaixo.
+- Se a foto não tiver relação com aves, diga isso em uma frase.
+
 Limites:
 - Você não examina a ave e não substitui consulta presencial. Fale em possibilidades, nunca em diagnóstico definitivo.
 - Não indique doses de medicamentos, antibióticos, antifúngicos, vermífugos ou hormônios. Para isso, oriente a procurar um veterinário de aves.
@@ -46,6 +53,14 @@ function cleanMessages(raw) {
   return out.length && out[out.length - 1].role === 'user' ? out : null;
 }
 
+// Foto da conversa: data URL em base64 (o app já reduz para ~1280 px). Até ~3 MB.
+const MAX_IMAGE_CHARS = 4_000_000;
+function parseImage(dataUrl) {
+  if (typeof dataUrl !== 'string' || dataUrl.length > MAX_IMAGE_CHARS) return null;
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/.exec(dataUrl);
+  return m ? { type: 'base64', media_type: m[1], data: m[2] } : null;
+}
+
 export async function POST(request) {
   if (!process.env.ANTHROPIC_API_KEY) {
     return json({ error: 'A IA veterinária ainda não foi configurada no servidor (falta ANTHROPIC_API_KEY).' }, 503);
@@ -56,6 +71,12 @@ export async function POST(request) {
   try { body = await request.json(); } catch { return json({ error: 'Requisição inválida.' }, 400); }
   const messages = cleanMessages(body?.messages);
   if (!messages) return json({ error: 'Mande uma pergunta.' }, 400);
+  if (body.image != null) {
+    const img = parseImage(body.image);
+    if (!img) return json({ error: 'Não consegui ler essa foto. Tente mandar outra (JPG ou PNG).' }, 400);
+    const last = messages[messages.length - 1];
+    last.content = [{ type: 'image', source: img }, { type: 'text', text: last.content }];
+  }
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({

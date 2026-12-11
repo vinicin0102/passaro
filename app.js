@@ -545,6 +545,33 @@ function hopBird(times = 1) {
 // Vet IA
 // ---------------------------------------------------------------------------
 let vetBusy = false;
+let pendingPhoto = null; // { full, thumb } em data URL JPEG, enviada junto com a próxima pergunta
+const PHOTO_DEFAULT_Q = 'O que você vê nesta foto? Está tudo bem com ela?';
+
+// Reduz a foto no próprio celular: uma versão para a IA e uma miniatura para o histórico
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error('Não consegui abrir essa imagem. Tente outra foto.'));
+      i.src = url;
+    });
+    const draw = (max, q) => {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s);
+      c.height = Math.round(img.naturalHeight * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q);
+    };
+    return { full: draw(1280, 0.85), thumb: draw(360, 0.7) };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 const SUGGESTIONS = [
   'Minha ave está arrepiada e quieta. O que pode ser?',
   'Quais frutas e verduras posso dar?',
@@ -564,23 +591,45 @@ function renderVet() {
     </div>
     <p class="disclaimer">⚠️ A IA ajuda com orientações, mas não substitui consulta presencial. Ave arrepiada, no fundo da gaiola, com respiração difícil ou sangramento: procure um veterinário de aves hoje.</p>
     <div class="chat" id="chat">
-      ${state.chat.length ? '' : `<div class="msg assistant"><p>Oi! Eu sou a Dra. Pena 🪶. Pode me perguntar qualquer coisa sobre ${esc(name)}: alimentação, comportamento, saúde, gaiola, banho… Como posso ajudar?</p></div>`}
-      ${state.chat.map((m) => `<div class="msg ${m.role}">${m.role === 'assistant' ? md(m.content) : esc(m.content)}</div>`).join('')}
+      ${state.chat.length ? '' : `<div class="msg assistant"><p>Oi! Eu sou a Dra. Pena 🪶. Pode me perguntar qualquer coisa sobre ${esc(name)}: alimentação, comportamento, saúde, gaiola, banho…</p><p>Se quiser, toque no 📷 e mande uma foto dela, das fezes ou da gaiola, contando o que está acontecendo.</p></div>`}
+      ${state.chat.map((m) => `<div class="msg ${m.role}">${m.thumb ? `<img class="msg-photo" src="${esc(m.thumb)}" alt="Foto enviada">` : ''}${m.role === 'assistant' ? md(m.content) : esc(m.content)}</div>`).join('')}
     </div>
     ${state.chat.length ? '' : `<div class="suggestions">${SUGGESTIONS.map((s) => `<button class="chip" data-suggest="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+    ${pendingPhoto ? `<div class="photo-prev"><img src="${esc(pendingPhoto.thumb)}" alt="Foto que será enviada"><span class="small muted">Foto pronta. Conte o que está acontecendo e envie.</span><button class="btn ghost small" type="button" id="photo-remove" aria-label="Remover foto">✕</button></div>` : ''}
     <form class="composer" id="composer">
-      <textarea class="input" id="vet-input" rows="1" maxlength="2000" placeholder="Escreva sua dúvida…" aria-label="Sua pergunta"></textarea>
+      <label class="btn ghost attach" aria-label="Enviar foto da ave" title="Enviar foto">📷<input type="file" accept="image/*" id="vet-photo" hidden></label>
+      <textarea class="input" id="vet-input" rows="1" maxlength="2000" placeholder="${pendingPhoto ? 'Descreva o problema…' : 'Escreva sua dúvida…'}" aria-label="Sua pergunta"></textarea>
       <button class="btn" type="submit" aria-label="Enviar" ${vetBusy ? 'disabled' : ''}>➤</button>
     </form>`;
   const input = document.getElementById('vet-input');
   const form = document.getElementById('composer');
+  document.getElementById('vet-photo').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const typed = input.value;
+    try {
+      pendingPhoto = await shrinkPhoto(file);
+    } catch (err) {
+      alert(err.message);
+    }
+    renderVet();
+    const inp = document.getElementById('vet-input');
+    inp.value = typed;
+    inp.focus();
+  });
+  document.getElementById('photo-remove')?.addEventListener('click', () => {
+    const typed = input.value;
+    pendingPhoto = null;
+    renderVet();
+    document.getElementById('vet-input').value = typed;
+  });
   input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !window.matchMedia('(pointer: coarse)').matches) { e.preventDefault(); form.requestSubmit(); }
   });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const text = input.value.trim();
+    const text = input.value.trim() || (pendingPhoto ? PHOTO_DEFAULT_Q : '');
     if (text && !vetBusy) askVet(text);
   });
   $app.querySelector('.suggestions')?.addEventListener('click', (e) => {
@@ -597,7 +646,9 @@ function scrollChat() {
 
 async function askVet(text) {
   vetBusy = true;
-  state.chat.push({ role: 'user', content: text });
+  const photo = pendingPhoto;
+  pendingPhoto = null;
+  state.chat.push(photo ? { role: 'user', content: text, thumb: photo.thumb } : { role: 'user', content: text });
   save();
   renderVet();
   const chat = document.getElementById('chat');
@@ -617,7 +668,12 @@ async function askVet(text) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        messages: state.chat.slice(-20),
+        // fotos antigas viram só uma anotação; a foto nova vai inteira em "image"
+        messages: state.chat.slice(-20).map((m, i, arr) => ({
+          role: m.role,
+          content: m.thumb && i < arr.length - 1 ? `[o tutor enviou uma foto aqui]\n${m.content}` : m.content,
+        })),
+        image: photo ? photo.full : undefined,
         bird: { name: state.bird.name, species: sp.name, sci: sp.sci, since: state.bird.since, weights: lastWeights },
         today: { done: info.items.filter((i) => info.day.done[i.id]).map((i) => i.label), pending: info.pending.map((i) => i.label) },
       }),
@@ -647,11 +703,21 @@ async function askVet(text) {
     bubble.textContent += ' Sua pergunta voltou para a caixa de texto para tentar de novo.';
     // Tira a pergunta sem resposta do histórico e devolve para o campo de texto
     if (state.chat[state.chat.length - 1]?.content === text) { state.chat.pop(); save(); }
-    failedText = text;
+    failedText = text === PHOTO_DEFAULT_Q && photo ? '' : text;
+    if (photo) pendingPhoto = photo;
   } finally {
     vetBusy = false;
+    if (currentTab === 'vet' && photo && pendingPhoto === photo) {
+      // a foto volta para a prévia; redesenha a tela e mantém o aviso de erro no fim da conversa
+      const errText = bubble.textContent;
+      renderVet();
+      const err = document.createElement('div');
+      err.className = 'msg error';
+      err.textContent = errText;
+      document.getElementById('chat').appendChild(err);
+    }
     if (currentTab === 'vet') {
-      const btn = document.querySelector('#composer .btn');
+      const btn = document.querySelector('#composer button[type="submit"]');
       if (btn) btn.disabled = false;
       const inp = document.getElementById('vet-input');
       if (inp) { inp.value = failedText; inp.style.height = 'auto'; }
