@@ -34,23 +34,10 @@
     <h1>Sua ave nunca vai te avisar que está <em>doente</em>.</h1>
     <p class="lead">Por instinto, ela esconde a dor. O Piu te mostra o que ela precisa hoje, e te lembra se faltar alguma coisa.</p>
 
-    <div class="demo" id="demo">
-      <p class="demo-label">Teste agora: o checklist de hoje da sua ave</p>
-      <div class="especies" role="radiogroup" aria-label="Espécie da sua ave" id="especies"></div>
-
-      <div class="poleiro">
-        <div class="balao" id="balao" aria-live="polite">Tô com sede!</div>
-        <div class="ave" id="ave" aria-hidden="true"></div>
-      </div>
-
-      <div class="folha">
-        <span class="fita" aria-hidden="true"></span>
-        <div class="folha-topo">
-          <span id="dia">Hoje</span>
-          <span class="conta" id="conta">0 de 0</span>
-        </div>
-        <ul class="itens" id="itens"></ul>
-        <p class="folha-nota" id="nota">Esse é o checklist de verdade de hoje. Amanhã ele muda.</p>
+    <div class="hero-video">
+      <p class="demo-label">Veja o Piu funcionando</p>
+      <div class="video">
+        <video src="/vendas/piu-video.mp4" poster="/vendas/img/video-capa.jpg" controls playsinline preload="metadata"></video>
       </div>
     </div>
 
@@ -71,12 +58,29 @@
     </div>
   </section>
 
-  <section class="video-sec">
+  <section class="demo-sec">
     <div class="wrap">
-      <h2>Veja o Piu funcionando</h2>
-      <div class="video">
-        <video src="/vendas/piu-video.mp4" poster="/vendas/img/video-capa.jpg" controls playsinline preload="none"></video>
+    <h2>Teste agora: o checklist de hoje da sua ave</h2>
+    <div class="demo" id="demo">
+      <div class="especies" role="radiogroup" aria-label="Espécie da sua ave" id="especies"></div>
+
+      <div class="poleiro">
+        <div class="balao" id="balao" aria-live="polite">Tô com sede!</div>
+        <div class="ave" id="ave" aria-hidden="true"></div>
       </div>
+
+      <div class="folha">
+        <span class="fita" aria-hidden="true"></span>
+        <div class="folha-topo">
+          <span id="dia">Hoje</span>
+          <span class="conta" id="conta">0 de 0</span>
+        </div>
+        <ul class="itens" id="itens"></ul>
+        <p class="folha-nota" id="nota">Esse é o checklist de verdade de hoje. Amanhã ele muda.</p>
+      </div>
+    </div>
+
+    <a class="cta" data-checkout href="#oferta">Quero o Piu por R$ 17,90</a>
     </div>
   </section>
 
