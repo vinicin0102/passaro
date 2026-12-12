@@ -167,7 +167,7 @@ function ligarCheckout() {
   const link = FUNIL + location.search;
   document.querySelectorAll('[data-funil]').forEach((a) => {
     a.href = link;
-    // Meta Pixel: começou a montar o app (o InitiateCheckout fica no fim do funil, no botão de pagar)
+    // Meta Pixel: começou a montar o app (o InitiateCheckout é disparado pela Cakto ao abrir o checkout)
     a.addEventListener('click', () => { if (window.fbq) fbq('trackCustom', 'ComecouFunil'); });
   });
 }

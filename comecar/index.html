@@ -347,7 +347,7 @@ function mostrar(i, voltando = false) {
     : '';
   const b = $('seguir');
   if (b && !v.link) { b.disabled = Boolean(v.trava?.()); b.addEventListener('click', () => mostrar(etapa + 1)); }
-  if (b && v.link) b.addEventListener('click', () => { guardarNoApp(); rastro.pagamento(); marcar('checkout'); try { window.fbq?.('track', 'InitiateCheckout', { value: 17.90, currency: 'BRL' }); } catch { /* sem pixel */ } });
+  if (b && v.link) b.addEventListener('click', () => { guardarNoApp(); rastro.pagamento(); marcar('checkout'); try { window.fbq?.('trackCustom', 'ClicouPagar', { value: 17.90, currency: 'BRL' }); } catch { /* sem pixel; o InitiateCheckout fica com a Cakto */ } });
   ligar(nome, v);
   rastro.etapa(`f-${nome}`);
   if (!voltando) { scrollTo(0, 0); marcar(nome); }
