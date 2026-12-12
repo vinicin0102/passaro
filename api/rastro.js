@@ -75,12 +75,12 @@ export async function POST(request) {
   try {
     const sql = await db();
     await sql`insert into rastro_visitas (sid, inicio, ultimo, resumo)
-      values (${sid}, to_timestamp(${String(resumo.inicio)}::bigint / 1000.0), now(), ${JSON.stringify(resumo)}::jsonb)
+      values (${sid}, to_timestamp(${String(resumo.inicio)}::bigint / 1000.0), now(), ${JSON.stringify(resumo)}::text::jsonb)
       on conflict (sid) do update set ultimo = now(), resumo = excluded.resumo`;
     if (eventos.length) {
       await sql`insert into rastro_eventos (sid, t, evento)
         select ${sid}, to_timestamp((x->>'t')::bigint / 1000.0), x
-        from jsonb_array_elements(${JSON.stringify(eventos)}::jsonb) as x`;
+        from jsonb_array_elements(${JSON.stringify(eventos)}::text::jsonb) as x`;
     }
     // de vez em quando, apaga o que passou do prazo
     if (Math.random() < 0.01) {
