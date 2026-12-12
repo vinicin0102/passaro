@@ -17,13 +17,35 @@ function senhaCerta(request) {
 
 const obj = (v) => { if (typeof v !== 'string') return v || null; try { return JSON.parse(v); } catch { return null; } };
 
-export async function GET(request) {
+// Devolve uma resposta de erro se não puder entrar; null se estiver tudo certo
+function barrar(request) {
   if (!process.env.PAINEL_SENHA) return json({ error: 'Falta configurar a senha do painel (PAINEL_SENHA) na Vercel.' }, 503);
   if (!dbReady()) return json({ error: 'Falta ligar o banco de dados (Supabase) na Vercel.' }, 503);
   if (!senhaCerta(request)) {
     if (rateLimited(request, { limit: 30 })) return json({ error: 'Muitas tentativas. Espere alguns minutos.' }, 429);
     return json({ error: 'Senha errada.' }, 401);
   }
+  return null;
+}
+
+// DELETE /api/painel   apaga todas as visitas gravadas (botão "Limpar painel")
+export async function DELETE(request) {
+  const erro = barrar(request);
+  if (erro) return erro;
+  try {
+    const sql = await db();
+    const visitas = await sql`delete from rastro_visitas`;
+    await sql`delete from rastro_eventos`;
+    return json({ ok: true, apagadas: visitas.count });
+  } catch (err) {
+    console.error('Falha ao limpar o painel', err?.message);
+    return json({ error: 'Falha ao apagar.' }, 500);
+  }
+}
+
+export async function GET(request) {
+  const erro = barrar(request);
+  if (erro) return erro;
 
   const url = new URL(request.url);
   const agora = Date.now();

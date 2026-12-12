@@ -114,3 +114,16 @@ tbody tr:hover { background: var(--fundo); }
   .faixa { grid-template-columns: 1fr; }
   .barra-linha { grid-template-columns: 110px 1fr max-content; }
 }
+
+/* limpar painel */
+.filtros .limpar { color: #A3261A; border-color: #E8B9B2; }
+.filtros .limpar:hover { background: #FCEDEA; }
+.confirma { border: 0; border-radius: 14px; padding: 24px; width: min(400px, calc(100% - 32px)); box-shadow: 0 12px 40px rgba(0, 0, 0, .2); }
+.confirma::backdrop { background: rgba(20, 30, 24, .45); }
+.confirma p { color: var(--cinza); font-size: 14px; margin: 10px 0 0; }
+.confirma .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.confirma .acoes button { padding: 9px 16px; border-radius: 8px; font-weight: 600; }
+.confirma .cancelar { border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); }
+.confirma .apagar { border: 0; background: #B3261E; color: #fff; }
+.confirma .apagar:disabled { opacity: .6; cursor: wait; }
+.confirma .erro:empty { display: none; }

@@ -26,7 +26,13 @@ async function pedir(params) {
 const agora = () => Date.now() + diferenca;
 const aoVivo = (v) => !v.saiu && v.aba === 'visivel' && agora() - v.ultimo < AO_VIVO_MS;
 
-function aviso(txt) { $('aviso').textContent = txt || ''; $('aviso').hidden = !txt; }
+let avisoAte = 0; // um aviso de sucesso fica alguns segundos antes de sumir
+function aviso(txt, ms = 0) {
+  if (!txt && Date.now() < avisoAte) return;
+  avisoAte = ms ? Date.now() + ms : 0;
+  $('aviso').textContent = txt || '';
+  $('aviso').hidden = !txt;
+}
 
 async function carregarTudo() {
   const de = dias === 1 ? new Date(new Date().setHours(0, 0, 0, 0)).getTime() : agora() - dias * 86400000;
@@ -264,6 +270,32 @@ $('form-senha').addEventListener('submit', (e) => {
   iniciar();
 });
 $('sair').addEventListener('click', () => sairDoPainel());
+
+// ---------- limpar painel ----------
+$('limpar').addEventListener('click', () => {
+  $('c-texto').textContent = 'Isso apaga todas as visitas gravadas, de todos os períodos (não só as que estão na tela), e não dá para desfazer. Quem estiver com a página aberta agora volta a aparecer no próximo movimento.';
+  $('c-erro').textContent = '';
+  $('c-apagar').disabled = false;
+  $('confirma').showModal();
+});
+$('c-apagar').addEventListener('click', async () => {
+  $('c-apagar').disabled = true;
+  $('c-erro').textContent = '';
+  try {
+    const r = await fetch('/api/painel', { method: 'DELETE', headers: { Authorization: `Bearer ${senha}` } });
+    const dados = await r.json().catch(() => ({}));
+    if (r.status === 401) { $('confirma').close(); sairDoPainel('Senha errada.'); return; }
+    if (!r.ok) throw new Error(dados.error || `Erro ${r.status}`);
+    $('confirma').close();
+    fechar();
+    visitas = new Map();
+    desenhar();
+    aviso(`Painel limpo: ${dados.apagadas ?? 0} ${dados.apagadas === 1 ? 'visita apagada' : 'visitas apagadas'}.`, 10000);
+  } catch (e) {
+    $('c-erro').textContent = `Não deu para apagar: ${e.message}`;
+    $('c-apagar').disabled = false;
+  }
+});
 document.querySelectorAll('[data-dias]').forEach((b) => b.addEventListener('click', () => {
   dias = Number(b.dataset.dias);
   document.querySelectorAll('[data-dias]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));

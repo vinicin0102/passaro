@@ -31,6 +31,7 @@
         <button type="button" data-dias="7" aria-checked="false" role="radio">7 dias</button>
         <button type="button" data-dias="30" aria-checked="false" role="radio">30 dias</button>
         <button type="button" data-dias="90" aria-checked="false" role="radio">90 dias</button>
+        <button type="button" class="limpar" id="limpar">Limpar painel</button>
         <button type="button" class="sair" id="sair">Sair</button>
       </div>
     </header>
@@ -92,6 +93,18 @@
       <ol class="linha-tempo" id="d-eventos"></ol>
     </div>
   </aside>
+
+  <dialog class="confirma" id="confirma" aria-labelledby="c-titulo">
+    <form method="dialog">
+      <h2 id="c-titulo">Apagar todas as visitas?</h2>
+      <p id="c-texto">Isso apaga todas as visitas gravadas e não dá para desfazer.</p>
+      <p class="erro" id="c-erro" role="alert"></p>
+      <div class="acoes">
+        <button type="submit" value="nao" class="cancelar" autofocus>Cancelar</button>
+        <button type="button" class="apagar" id="c-apagar">Apagar tudo</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="/painel/painel.js"></script>
 </body>
