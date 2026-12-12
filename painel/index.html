@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Piu · Painel de visitas</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="stylesheet" href="/painel/painel.css">
+</head>
+<body>
+  <section class="entrar" id="entrar" hidden>
+    <form id="form-senha" class="cartao">
+      <h1>Painel de visitas</h1>
+      <p>Digite a senha do painel para ver as visitas da página de vendas.</p>
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+      <p class="erro" id="erro-senha" role="alert"></p>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <header class="topo">
+      <div>
+        <h1>Visitas da página de vendas</h1>
+        <p class="sub"><span class="pulso" aria-hidden="true"></span> Atualiza sozinho a cada 3 segundos · <span id="atualizado">carregando…</span></p>
+      </div>
+      <div class="filtros" role="radiogroup" aria-label="Período">
+        <button type="button" data-dias="1" aria-checked="true" role="radio">Hoje</button>
+        <button type="button" data-dias="7" aria-checked="false" role="radio">7 dias</button>
+        <button type="button" data-dias="30" aria-checked="false" role="radio">30 dias</button>
+        <button type="button" data-dias="90" aria-checked="false" role="radio">90 dias</button>
+        <button type="button" class="sair" id="sair">Sair</button>
+      </div>
+    </header>
+
+    <p class="aviso" id="aviso" hidden></p>
+
+    <section class="kpis" aria-label="Resumo do período">
+      <div class="kpi vivo"><span class="rot">Na página agora</span><strong id="k-agora">0</strong></div>
+      <div class="kpi"><span class="rot">Visitas</span><strong id="k-visitas">0</strong></div>
+      <div class="kpi"><span class="rot">Deram play no vídeo</span><strong id="k-video">0%</strong><span class="det" id="k-video-n"></span></div>
+      <div class="kpi"><span class="rot">Chegaram na oferta</span><strong id="k-oferta">0%</strong><span class="det" id="k-oferta-n"></span></div>
+      <div class="kpi"><span class="rot">Clicaram em comprar</span><strong id="k-compra">0%</strong><span class="det" id="k-compra-n"></span></div>
+      <div class="kpi"><span class="rot">Tempo médio na página</span><strong id="k-tempo">0 s</strong></div>
+    </section>
+
+    <section class="bloco">
+      <h2>Ao vivo: onde cada pessoa está agora</h2>
+      <p class="dica">Cada bolinha é uma pessoa com a página aberta neste momento. Clique numa bolinha para ver tudo o que ela fez.</p>
+      <div class="mapa" id="mapa"></div>
+    </section>
+
+    <div class="duas">
+      <section class="bloco">
+        <h2>Até onde chegaram</h2>
+        <p class="dica">De todas as visitas do período, quantas chegaram a cada parte da página.</p>
+        <div class="barras" id="funil"></div>
+      </section>
+      <section class="bloco">
+        <h2>Onde saíram</h2>
+        <p class="dica">Última parte da página que cada pessoa viu antes de ir embora.</p>
+        <div class="barras" id="saidas"></div>
+      </section>
+    </div>
+
+    <section class="bloco">
+      <div class="titulo-linha">
+        <h2>Todas as visitas gravadas</h2>
+        <label class="busca">Origem <select id="filtro-origem"><option value="">todas</option></select></label>
+      </div>
+      <div class="tabela-rola">
+        <table>
+          <thead><tr><th>Quando</th><th>Origem</th><th>Aparelho</th><th>Cidade</th><th>Até onde foi</th><th>Saiu em</th><th>Tempo</th><th>Vídeo</th><th>Comprar</th></tr></thead>
+          <tbody id="linhas"></tbody>
+        </table>
+      </div>
+      <p class="vazio" id="sem-visitas" hidden>Nenhuma visita neste período ainda.</p>
+    </section>
+  </main>
+
+  <aside class="detalhe" id="detalhe" hidden aria-labelledby="d-titulo">
+    <div class="detalhe-caixa">
+      <button type="button" class="fechar" id="fechar" aria-label="Fechar">×</button>
+      <h2 id="d-titulo">Visita</h2>
+      <p class="sub" id="d-sub"></p>
+      <div class="chips" id="d-chips"></div>
+      <h3>Caminho na página</h3>
+      <div class="caminho" id="d-caminho"></div>
+      <h3>Tudo o que fez</h3>
+      <ol class="linha-tempo" id="d-eventos"></ol>
+    </div>
+  </aside>
+
+  <script type="module" src="/painel/painel.js"></script>
+</body>
+</html>

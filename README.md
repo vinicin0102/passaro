@@ -24,6 +24,7 @@ mas o cuidado é o da vida real: um checklist diário que muda conforme a espéc
 | `api/push.js` | Guarda a inscrição de notificação e o progresso do dia |
 | `api/cron.js` | Roda de hora em hora e envia lembretes e dicas |
 | `api/config.js` | Diz ao app o que o servidor tem configurado |
+| `vendas/rastreio.js`, `api/rastro.js`, `api/painel.js`, `painel/` | Rastreio da página de vendas e painel de visitas |
 | `dev-server.ps1` | Servidor local só para ver as telas (sem IA nem push) |
 
 ### Adicionar aulas e receitas
@@ -77,3 +78,20 @@ powershell -ExecutionPolicy Bypass -File dev-server.ps1
 ```
 
 Abra http://localhost:5173. A IA e o push só funcionam depois de publicar.
+
+## Painel de visitas da página de vendas
+
+`/painel/` mostra ao vivo onde cada visitante está na página de vendas (atualiza a cada 3 segundos)
+e guarda o histórico de cada visita por 90 dias: de onde veio (UTM do anúncio), aparelho, cidade
+aproximada, até onde rolou, onde saiu, vídeo, checklist de teste e cliques em comprar.
+
+- `vendas/rastreio.js` manda os eventos para `api/rastro.js`, que grava no Postgres do Supabase (tabelas `rastro_visitas` e `rastro_eventos`, criadas sozinhas).
+- `api/painel.js` entrega os dados ao painel, protegido por senha.
+- Não guarda IP nem nada que a pessoa digita.
+
+Para ligar:
+1. Em **Storage**, ligue um banco **Supabase** ao projeto (ele cria `POSTGRES_URL`).
+2. Em **Settings → Environment Variables**, crie `PAINEL_SENHA` com uma senha só sua.
+3. Faça o deploy de novo e abra `https://SEU-APP.vercel.app/painel/`.
+
+Enquanto o banco não estiver ligado, o rastreio desliga sozinho e a página de vendas funciona normal.
