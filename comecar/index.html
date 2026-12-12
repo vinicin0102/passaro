@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte o app da sua ave</title>
+<meta name="claude:search" content="Funil de teste em que a pessoa monta o app Piu da sua ave passo a passo: escolhe a espécie, o nome, a cor das penas, o som e os horários dos avisos, vê o app pronto com o checklist do dia e no fim libera o acesso por R$ 17,90. Parece o cadastro de um aplicativo de celular, com uma ave desenhada que muda a cada escolha. Também chamado de quiz de vendas ou onboarding com paywall.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFF7E8;--card:#fff;--ink:#2A2833;--muted:#6F6A78;--line:#EFE5D3;--green:#2F8F5B;--green2:#E3F3E9;--mata:#16452F;--sun:#F7C948;--sun2:#C99B1E;--coral:#EF6A5A;--sky1:#CFEFFF;--sky2:#FFF4D9}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0;line-height:1.08}
+h1{font-size:clamp(30px,8vw,40px)}
+p{margin:0}
+.tela{min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:12px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.topo{display:flex;align-items:center;gap:12px;height:48px}
+.voltar{width:44px;height:44px;border:0;border-radius:50%;background:var(--card);box-shadow:0 2px 0 var(--line);font-size:24px;line-height:1;display:grid;place-items:center}
+.voltar[hidden]{display:grid!important;visibility:hidden}
+.barra{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .35s}
+.corpo{flex:1;display:flex;flex-direction:column;gap:16px;padding-top:14px}
+.sub{color:var(--muted);font-weight:700}
+.palco{position:relative;border-radius:28px;background:linear-gradient(180deg,var(--sky1),var(--sky2));display:grid;place-items:center;padding:18px 0 0;overflow:hidden}
+.palco .ave{width:min(52vw,210px)}
+.palco .ave svg{display:block;width:100%;height:auto}
+.palco .poleiro{width:78%;height:16px;border-radius:9px;background:#8A5A3B;box-shadow:inset 0 -5px 0 #6B4429;margin-top:-8px;margin-bottom:22px}
+.placa{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:999px;padding:6px 16px;font:600 18px Fredoka,sans-serif;box-shadow:0 6px 18px rgba(42,40,51,.12);white-space:nowrap}
+.pula{animation:pula .45s ease}
+@keyframes pula{40%{transform:translateY(-14px)}}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.esp{border:2px solid transparent;background:var(--card);border-radius:20px;padding:10px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:14px;line-height:1.15;text-align:center;box-shadow:0 2px 0 var(--line)}
+.esp .mini{width:64px;height:68px}
+.esp .mini svg{width:100%;height:100%}
+.esp[aria-checked=true]{border-color:var(--green);background:var(--green2)}
+.campo{width:100%;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;font-size:20px;font-weight:800}
+.campo:focus{outline:none;border-color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:800;box-shadow:0 2px 0 var(--line)}
+.chip[aria-checked=true]{background:var(--green);color:#fff;box-shadow:0 2px 0 #1F6B42}
+.cores{display:flex;flex-wrap:wrap;gap:12px}
+.cor{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;font-weight:800;font-size:14px;width:72px}
+.cor span{width:58px;height:58px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.06),0 2px 0 var(--line);display:block}
+.cor[aria-checked=true] span{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--green)}
+.cor input{position:absolute;opacity:0;width:1px;height:1px}
+.opcoes{display:grid;gap:10px}
+.op{display:flex;align-items:center;gap:14px;border:2px solid transparent;background:var(--card);border-radius:18px;padding:14px 16px;min-height:60px;text-align:left;font-weight:800;box-shadow:0 2px 0 var(--line)}
+.op .marca{flex:none;width:26px;height:26px;border-radius:8px;border:2.5px solid #CFC6B4;display:grid;place-items:center;color:#fff;font-size:16px}
+.op[aria-checked=true]{border-color:var(--green);background:var(--green2)}
+.op[aria-checked=true] .marca{background:var(--green);border-color:var(--green)}
+.op .tocar{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:16px;color:var(--ink)}
+.op small{display:block;color:var(--muted);font-weight:700;font-size:14px}
+.aviso{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.92);border-radius:20px;padding:12px 14px;box-shadow:0 10px 30px rgba(42,40,51,.14)}
+.aviso .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--green);display:grid;place-items:center}
+.aviso .ic svg{width:34px}
+.aviso b{display:flex;justify-content:space-between;font-size:14px}
+.aviso b em{font-style:normal;color:var(--muted);font-weight:700}
+.aviso p{font-size:15px;font-weight:700}
+.rodape{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(transparent,var(--bg) 30%)}
+.btn{width:100%;border:0;border-radius:18px;background:var(--green);color:#fff;font:600 21px Fredoka,sans-serif;min-height:60px;box-shadow:0 5px 0 #1F6B42}
+.btn:disabled{background:#B9C9BE;box-shadow:0 5px 0 #A2B3A7;cursor:default}
+.btn.sol{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 var(--sun2)}
+.btn:focus-visible,.esp:focus-visible,.op:focus-visible,.chip:focus-visible,.cor:focus-visible{outline:3px solid var(--mata);outline-offset:3px}
+.montando{display:grid;gap:12px}
+.passo{display:flex;align-items:center;gap:12px;font-weight:800;opacity:.35;transition:opacity .3s}
+.passo i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.passo.ok{opacity:1}.passo.ok i{background:var(--green)}
+.celular{background:var(--card);border-radius:34px;padding:14px;box-shadow:0 24px 60px -20px rgba(42,40,51,.45);border:8px solid #22202A}
+.cel-topo{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}
+.cel-topo b{font:600 22px Fredoka,sans-serif}
+.cel-topo span{font-size:13px;color:var(--muted);font-weight:800}
+.balao{position:absolute;top:12px;right:12px;background:#fff;border-radius:16px;padding:8px 12px;font-weight:800;font-size:14px;box-shadow:0 6px 16px rgba(42,40,51,.12)}
+.status{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.status div{font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+.status s{display:block;height:7px;border-radius:5px;background:var(--line);margin-top:4px;overflow:hidden;text-decoration:none}
+.status s u{display:block;height:100%;background:var(--green);border-radius:5px}
+.lista{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;border:0;background:#FBF6EC;border-radius:14px;padding:10px 12px;text-align:left;font-weight:800;font-size:15px;min-height:52px}
+.item .caixa{flex:none;width:26px;height:26px;border-radius:8px;border:2.5px solid #CFC6B4;display:grid;place-items:center;color:#fff;font-size:15px}
+.item.feito{color:var(--muted);text-decoration:line-through}
+.item .caixa{color:transparent}
+.item.feito .caixa{color:#fff;background:var(--green);border-color:var(--green)}
+.trancado{position:relative}
+.trancado .item{filter:blur(3px);pointer-events:none}
+.cadeado{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800}
+.cadeado span{background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:14px}
+.oferta{background:var(--mata);color:#fff;border-radius:28px;padding:22px 20px;display:grid;gap:14px}
+.oferta h2{font-size:clamp(26px,7vw,32px)}
+.oferta ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.oferta li{display:flex;gap:10px;font-weight:700}
+.oferta li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-size:14px;font-weight:800}
+.preco{font:700 58px/1 Fredoka,sans-serif;color:var(--sun)}
+.preco small{font-size:24px;vertical-align:22px;margin-right:4px}
+.confia{display:grid;gap:8px;font-weight:700;color:#CFE7D7;font-size:15px}
+.garantia{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 2px 0 var(--line)}
+.selo{flex:none;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE27A,var(--sun) 55%,var(--sun2));display:grid;place-items:center;text-align:center;font:700 24px/0.85 Fredoka,sans-serif;color:var(--ink)}
+.selo small{display:block;font-size:11px}
+.resumo{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:12px 14px;box-shadow:0 2px 0 var(--line)}
+.resumo .av{flex:none;width:64px;height:64px;border-radius:50%;background:linear-gradient(180deg,var(--sky1),var(--sky2));display:grid;place-items:end center;overflow:hidden}
+.resumo .av svg{width:56px;height:auto}
+.resumo b{font:600 20px Fredoka,sans-serif;display:block}
+.resumo span{color:var(--muted);font-weight:700;font-size:14px}
+.nota{font-size:13px;color:var(--muted);text-align:center;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1510404337678649');
+  fbq('track', 'PageView');
+</script>
+</head>
+<body>
+<main class="tela" id="tela">
+  <div class="topo"><button class="voltar" id="voltar" type="button" aria-label="Voltar">‹</button><div class="barra" aria-hidden="true"><i id="progresso" style="width:0"></i></div></div>
+  <div class="corpo" id="corpo"><h1>Vamos montar o app da sua ave</h1></div>
+  <div class="rodape" id="rodape"></div>
+</main>
+<script type="module">
+import { SPECIES, getSpecies, buildChecklist, CATEGORIES } from '/shared/data.js';
+import { rastro } from '/vendas/rastreio.js';
+{
+const CHECKOUT = 'https://pay.cakto.com.br/6sx39z8_1449922';
+const ORDEM = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia', 'outra'];
+const CURTO = { periquito: 'Periquito', papagaio: 'Papagaio', jandaia: 'Jandaia', outra: 'Outra ave' };
+const NOMES = { calopsita: ['Pipoca', 'Kiwi', 'Mel', 'Floquinho'], periquito: ['Kiwi', 'Azulzinho', 'Pingo', 'Lua'], agapornis: ['Lulu', 'Romeu', 'Julieta', 'Kiwi'], canario: ['Amarelinho', 'Sol', 'Piu', 'Mel'], papagaio: ['Louro', 'Juca', 'Zé', 'Lola'], ringneck: ['Jade', 'Kiwi', 'Limão', 'Bento'], mandarim: ['Pingo', 'Tico', 'Teco', 'Mimi'], jandaia: ['Sol', 'Manga', 'Kiko', 'Pituca'], outra: ['Piu', 'Pipoca', 'Kiwi', 'Mel'] };
+const CORES = {
+  calopsita: [['Cinza', null], ['Lutino', '#F3E7B3'], ['Branca', '#F2F0EA'], ['Canela', '#B49A7E']],
+  periquito: [['Verde', null], ['Azul', '#6FA8E8'], ['Amarelo', '#F2DE5C'], ['Branco', '#EEF0F2'], ['Violeta', '#9A8BD8']],
+  agapornis: [['Verde', null], ['Azul', '#6FB7D8'], ['Lutino', '#F2E06A']],
+  canario: [['Amarelo', null], ['Branco', '#F4F1E6'], ['Laranja', '#F5A540'], ['Canela', '#C8A170']],
+  papagaio: [['Verde', null]],
+  ringneck: [['Verde', null], ['Azul', '#79B8E0'], ['Amarelo', '#F0E060']],
+  mandarim: [['Cinza', null], ['Branco', '#F2F0EA'], ['Canela', '#B9A089']],
+  jandaia: [['Laranja', null], ['Amarela', '#F6D04A']],
+  outra: [['Azul', null], ['Verde', '#7CCF5B'], ['Amarela', '#F2DE5C'], ['Cinza', '#A9ABAE']],
+};
+const MEDOS = (m) => [`Não perceber se ${m ? 'ele' : 'ela'} ficar doente`, 'Esquecer algum cuidado do dia', 'Não saber se a alimentação está certa', `${m ? 'Ele' : 'Ela'} ficar ${m ? 'entediado ou sozinho' : 'entediada ou sozinha'}`, `${m ? 'Ele' : 'Ela'} arrancar as penas`, 'Não ter a quem perguntar na hora'];
+const SONS = [['piu', 'Piu piu', 'Dois piados curtinhos'], ['assobio', 'Assobio', 'Uma melodia de calopsita'], ['trinado', 'Trinado', 'Um canto de canário'], ['sininho', 'Sininho', 'Discreto, parece um sino']];
+const HORAS = [['8', 'De manhã', '8h, antes de sair'], ['12', 'Na hora do almoço', '12h'], ['18', 'No fim da tarde', '18h'], ['20', 'À noite', '20h, se faltar algo']];
+const FALAS = { sede: 'Tô com sede! Troca minha água?', fome: 'Cadê minha comidinha?', felicidade: 'Brinca comigo?', saude: 'Quero um solzinho!', limpeza: 'Limpa minha casinha?' };
+const ETAPAS = ['inicio', 'especie', 'nome', 'cor', 'medos', 'som', 'horas', 'montando', 'pronto', 'oferta'];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+const r = { especie: 'calopsita', sexo: 'f', nome: '', cor: null, corNome: 'Cinza', medos: [], som: 'piu', horas: ['18', '20'] };
+let etapa = 0;
+let feitos = new Set();
+const ave = () => r.nome.trim() || 'sua ave';
+const masc = () => Boolean(r.nome.trim()) && r.sexo === 'm';
+const art = () => (masc() ? 'o' : 'a');
+const da = () => `d${art()} ${esc(ave())}`;
+const aa = () => `${art()} ${esc(ave())}`;
+
+// ---------- a ave (mesmo desenho do app) ----------
+function visual(sp, cor) {
+  const L = { ...sp.look };
+  if (cor && cor.toLowerCase() !== sp.look.body.toLowerCase()) {
+    const mix = (hex, alvo, p) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - p) + alvo * p).toString(16).padStart(2, '0')).join('');
+    if (sp.look.face === sp.look.body) L.face = cor;
+    L.body = cor; L.belly = mix(cor, 255, 0.3); L.wing = mix(cor, 0, 0.22);
+  }
+  L.beakType = ['canario', 'mandarim'].includes(sp.id) ? 'cone' : 'hook';
+  return L;
+}
+function passaro(id, cor, humor = 'ok') {
+  const L = visual(getSpecies(id), cor);
+  const cauda = L.tail === 'long'
+    ? `<path d="M86 166 L56 214 Q68 220 80 212 L104 172 Z" fill="${L.wing}"/><path d="M96 168 L80 216 Q92 220 98 210 L110 172 Z" fill="${L.wing}" opacity=".85"/>`
+    : `<path d="M86 170 L70 198 Q82 204 94 196 L104 172 Z" fill="${L.wing}"/>`;
+  const listras = L.wingPattern ? '<path d="M64 112 q8 6 18 0 M62 126 q9 6 20 0 M64 140 q9 6 20 0 M68 154 q8 6 18 0" stroke="#1F3D18" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>' : '';
+  const asa2 = L.wingAccent ? `<path d="M88 118 Q96 130 92 142 Q84 132 88 118Z" fill="${L.wingAccent}"/>` : '';
+  const topete = L.crest ? `<g fill="${L.crest}"><path d="M102 62 Q92 30 108 12 Q104 40 114 60Z"/><path d="M112 60 Q112 28 134 18 Q120 42 122 62Z"/></g>` : '';
+  const testa = L.forehead ? `<path d="M90 70 Q110 48 136 64 Q114 60 92 74Z" fill="${L.forehead}"/>` : '';
+  const colar = L.ring ? `<path d="M84 120 Q114 140 148 112" stroke="${L.ring}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M86 125 Q114 145 150 118" stroke="#F48FB1" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>` : '';
+  const bochecha = L.cheek ? `<circle cx="127" cy="104" r="10" fill="${L.cheek}" opacity=".95"/>` : '';
+  const bico = L.beakType === 'cone' ? `<path d="M142 86 L164 96 L142 106 Z" fill="${L.beak}"/>`
+    : `<path d="M140 86 Q162 86 158 110 Q152 102 140 104 Z" fill="${L.beak}"/><path d="M141 104 Q150 104 152 110 Q146 112 141 108Z" fill="${L.beak}" opacity=".75"/>`;
+  const olho = humor === 'happy' ? '<path d="M112 89 Q120 79 128 89" stroke="#222" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="120" cy="86" r="7" fill="#222"/><circle cx="122.5" cy="83.5" r="2.4" fill="#fff"/>';
+  return `<svg viewBox="0 0 200 222" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${cauda}
+    <path d="M88 186 v16 M82 202 h12 M112 186 v16 M106 202 h12" stroke="#B98B6E" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="100" cy="122" rx="58" ry="66" fill="${L.body}"/><ellipse cx="108" cy="144" rx="36" ry="40" fill="${L.belly}"/>
+    <circle cx="114" cy="92" r="34" fill="${L.face}"/>${testa}${colar}
+    <path d="M58 100 Q38 140 66 180 Q98 172 98 128 Q92 100 58 100Z" fill="${L.wing}"/>${listras}${asa2}${topete}${bochecha}${olho}${bico}</svg>`;
+}
+const palco = (humor = 'happy', placa = true) => `<div class="palco">${placa && r.nome.trim() ? `<span class="placa">${esc(r.nome.trim())}</span>` : ''}<div class="ave" id="ave">${passaro(r.especie, r.cor, humor)}</div><div class="poleiro"></div></div>`;
+function pular() {
+  const a = $('ave'); if (!a || reduz) return;
+  a.classList.remove('pula'); void a.offsetWidth; a.classList.add('pula');
+}
+
+// ---------- sons (sintetizados, tocam só depois de um toque) ----------
+let ctx;
+function tocar(som) {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = ctx.currentTime + 0.02;
+    const nota = (f1, f2, ini, dur, tipo = 'sine', vol = 0.18, vib = 0) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = tipo; o.frequency.setValueAtTime(f1, t0 + ini); o.frequency.exponentialRampToValueAtTime(f2, t0 + ini + dur);
+      if (vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = vib; lg.gain.value = f1 * 0.06; l.connect(lg).connect(o.frequency); l.start(t0 + ini); l.stop(t0 + ini + dur); }
+      g.gain.setValueAtTime(0.0001, t0 + ini); g.gain.exponentialRampToValueAtTime(vol, t0 + ini + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + ini + dur);
+      o.connect(g).connect(ctx.destination); o.start(t0 + ini); o.stop(t0 + ini + dur + 0.02);
+    };
+    if (som === 'piu') { nota(2300, 3400, 0, 0.09); nota(2300, 3600, 0.16, 0.11); }
+    if (som === 'assobio') { nota(1300, 1700, 0, 0.18, 'triangle', 0.2); nota(1700, 1500, 0.2, 0.14, 'triangle', 0.2); nota(1500, 2100, 0.36, 0.26, 'triangle', 0.2); }
+    if (som === 'trinado') nota(2600, 3000, 0, 0.55, 'sine', 0.14, 28);
+    if (som === 'sininho') { nota(1760, 1750, 0, 0.9, 'sine', 0.14); nota(2637, 2630, 0, 0.6, 'sine', 0.06); }
+  } catch { /* sem áudio neste navegador */ }
+  if (navigator.vibrate) navigator.vibrate(20);
+}
+
+// ---------- etapas ----------
+const T = {
+  inicio: () => ({
+    html: `<h1>Vamos montar o app da sua ave</h1><p class="sub">Leva 1 minuto. No final você vê o app pronto, com o checklist de hoje feito para a espécie dela.</p>${palco('happy', false)}
+      <div class="opcoes">${[['Escolha a espécie, o nome e a cor', 'A ave do app fica igual à sua'], ['Escolha o som e os horários', 'Ela te chama quando faltar um cuidado'], ['Teste o app pronto', 'Antes de decidir qualquer coisa']].map(([a, b], i) => `<div class="op" style="min-height:0;padding:10px 14px"><span class="marca" style="border:0;background:var(--sun);color:var(--ink);font:600 15px Fredoka,sans-serif">${i + 1}</span><span>${a}<small>${b}</small></span></div>`).join('')}</div>`,
+    botao: 'Começar',
+  }),
+  especie: () => ({
+    html: `<h1>Qual é a sua ave?</h1><div class="grade" role="radiogroup" aria-label="Espécie">${ORDEM.map((id) => `
+      <button type="button" class="esp" role="radio" aria-checked="${id === r.especie}" data-esp="${id}"><span class="mini">${passaro(id, null)}</span>${esc(CURTO[id] || getSpecies(id).name)}</button>`).join('')}</div>`,
+    botao: 'Continuar',
+  }),
+  nome: () => ({
+    html: `<h1>Qual o nome da sua ave?</h1>${palco()}<label class="sub" for="nome">Nome</label>
+      <input class="campo" id="nome" maxlength="20" autocomplete="off" placeholder="Ex.: ${esc(NOMES[r.especie][0])}" value="${esc(r.nome)}">
+      <div class="chips">${NOMES[r.especie].map((n) => `<button type="button" class="chip" data-nome="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <p class="sub">É macho ou fêmea?</p><div class="chips" role="radiogroup" aria-label="Sexo">${[['f', 'Fêmea'], ['m', 'Macho'], ['?', 'Não sei']].map(([v, n]) => `<button type="button" class="chip" role="radio" aria-checked="${r.sexo === v}" data-sexo="${v}">${n}</button>`).join('')}</div>`,
+    botao: 'Continuar', trava: () => !r.nome.trim(),
+  }),
+  cor: () => ({
+    html: `<h1>Qual a cor das penas ${da()}?</h1>${palco()}<div class="cores" role="radiogroup" aria-label="Cor das penas">${CORES[r.especie].map(([n, c]) => `
+      <button type="button" class="cor" role="radio" aria-checked="${r.corNome === n}" data-cor="${c || ''}" data-cornome="${n}"><span style="background:${c || getSpecies(r.especie).look.body}"></span>${n}</button>`).join('')}
+      <label class="cor" role="radio" aria-checked="${r.corNome === 'Outra'}" style="position:relative"><span style="background:conic-gradient(#EF6A5A,#F7C948,#7CCF5B,#6FA8E8,#9A8BD8,#EF6A5A)"></span>Outra<input type="color" id="outracor" value="${r.cor || getSpecies(r.especie).look.body}"></label></div>`,
+    botao: 'Continuar',
+  }),
+  medos: () => ({
+    html: `<h1>O que mais te preocupa com ${aa()}?</h1><p class="sub">Escolha quantas quiser. O app vai dar mais atenção a isso.</p><div class="opcoes">${MEDOS(masc()).map((m, i) => `
+      <button type="button" class="op" role="checkbox" aria-checked="${r.medos.includes(i)}" data-medo="${i}"><span class="marca">✓</span>${m}</button>`).join('')}</div>`,
+    botao: 'Continuar',
+  }),
+  som: () => ({
+    html: `<h1>Escolha o som dos avisos ${da()}</h1>
+      <div class="aviso"><span class="ic">${passaro(r.especie, r.cor, 'happy')}</span><div><b>Piu <em>agora</em></b><p>${esc(ave())}: ${FALAS.sede}</p></div></div>
+      <div class="opcoes" role="radiogroup" aria-label="Som">${SONS.map(([id, n, d]) => `
+      <button type="button" class="op" role="radio" aria-checked="${r.som === id}" data-som="${id}"><span class="marca">✓</span><span>${n}<small>${d}</small></span><span class="tocar" aria-hidden="true">▶</span></button>`).join('')}</div>`,
+    botao: 'Continuar',
+  }),
+  horas: () => ({
+    html: `<h1>Quando você quer ser lembrado?</h1><p class="sub">Se faltar algum cuidado, ${aa()} te chama nesses horários.</p><div class="opcoes">${HORAS.map(([h, n, d]) => `
+      <button type="button" class="op" role="checkbox" aria-checked="${r.horas.includes(h)}" data-hora="${h}"><span class="marca">✓</span><span>${n}<small>${d}</small></span></button>`).join('')}</div>`,
+    botao: 'Montar o app', trava: () => !r.horas.length,
+  }),
+  montando: () => {
+    const sp = getSpecies(r.especie);
+    const passos = [`Checklist de ${sp.name.toLowerCase()}`, `Penas: ${r.corNome.toLowerCase()}`, `Avisos às ${r.horas.map((h) => `${h}h`).join(' e ')}`, `Som: ${SONS.find((s) => s[0] === r.som)[1]}`, r.medos.length ? `Atenção extra: ${MEDOS(masc())[r.medos[0]].toLowerCase()}` : 'Dicas do dia para a espécie', `Dra. Pena conhecendo ${art()} ${ave()}`];
+    return { html: `<h1>Montando o app ${da()}…</h1>${palco()}<div class="montando">${passos.map((p) => `<div class="passo"><i>✓</i>${esc(p)}</div>`).join('')}</div>`, botao: null };
+  },
+  pronto: () => {
+    const itens = buildChecklist(r.especie, hoje());
+    const livres = itens.slice(0, 3), resto = itens.length - livres.length;
+    const pend = livres.filter((i) => !feitos.has(i.id));
+    const fala = pend.length ? FALAS[['sede', 'fome', 'felicidade', 'saude', 'limpeza'].find((c) => pend.some((i) => i.category === c))] : 'Valeu! Piu piu!';
+    const cats = Object.keys(CATEGORIES).map((c) => { const t = itens.filter((i) => i.category === c); const f = t.filter((i) => feitos.has(i.id)).length; return [CATEGORIES[c].label, t.length ? Math.round(((f + t.length * 0.35) / (t.length * 1.35)) * 100) : 70]; });
+    return {
+      html: `<h1>O app ${da()} está pronto</h1><p class="sub">Teste agora: marque o que você já fez hoje.</p>
+      <div class="celular"><div class="cel-topo"><b>${esc(ave())}</b><span>${esc(getSpecies(r.especie).name)}</span></div>
+        <div class="palco" style="border-radius:22px"><span class="balao">${esc(fala)}</span><div class="ave" id="ave" style="width:150px">${passaro(r.especie, r.cor, pend.length < livres.length ? 'happy' : 'ok')}</div><div class="poleiro"></div></div>
+        <div class="status">${cats.map(([n, v]) => `<div>${n}<s><u style="width:${v}%"></u></s></div>`).join('')}</div>
+        <div class="lista">${livres.map((i) => `<button type="button" class="item${feitos.has(i.id) ? ' feito' : ''}" data-item="${i.id}" aria-pressed="${feitos.has(i.id)}"><span class="caixa">✓</span>${esc(i.label)}</button>`).join('')}</div>
+        <div class="trancado" style="margin-top:8px"><div class="lista">${itens.slice(3, 5).map((i) => `<div class="item"><span class="caixa"></span>${esc(i.label)}</div>`).join('')}</div><div class="cadeado"><span>🔒 Mais ${resto} cuidados de hoje</span></div></div>
+      </div>`,
+      botao: `Liberar o app d${art()} ${ave()}`, sol: true,
+    };
+  },
+  oferta: () => {
+    const sp = getSpecies(r.especie);
+    return {
+      html: `<div class="resumo"><span class="av">${passaro(r.especie, r.cor, 'happy')}</span><div><b>App ${da()}</b><span>${esc(sp.name)} · ${esc(r.corNome.toLowerCase())} · avisos às ${r.horas.map((h) => `${h}h`).join(' e ')}</span></div></div>
+      <div class="oferta"><h2>Libere o app ${da()}</h2><ul>
+        <li>Checklist todo dia, feito para ${esc(sp.name.toLowerCase())}</li><li>${aa().replace(/^./, (c) => c.toUpperCase())} te avisa se faltar algum cuidado</li>
+        <li>Dra. Pena: IA que analisa fotos da sua ave</li><li>Aulas, receitas e lista do que nunca dar</li><li>Acompanhamento de peso</li></ul>
+        <div class="preco"><small>R$</small>17,90</div>
+        <div class="confia"><span>Pix ou cartão</span><span>O acesso chega na hora no seu e-mail e no seu WhatsApp</span><span>Android e iPhone, sem baixar na loja</span></div></div>
+      <div class="garantia"><span class="selo">7<small>DIAS</small></span><p><b>7 dias de garantia.</b> Se não gostar, peça o reembolso e devolvemos o seu dinheiro.</p></div>`,
+      botao: 'Liberar por R$ 17,90', sol: true, link: true,
+    };
+  },
+};
+
+function linkCheckout() {
+  const u = new URL(CHECKOUT);
+  new URLSearchParams(location.search).forEach((v, k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+  return u.toString();
+}
+
+// guarda as escolhas no formato do app: quem comprar neste aparelho já abre o app configurado
+function guardarNoApp() {
+  try {
+    const st = JSON.parse(localStorage.getItem('piu.v1') || 'null');
+    if (st && st.bird) return;
+    localStorage.setItem('piu.v1', JSON.stringify({ ...(st || {}), bird: { species: r.especie, name: r.nome.trim(), color: r.cor || getSpecies(r.especie).look.body, since: hoje() } }));
+    localStorage.setItem('piu.funil', JSON.stringify(r));
+  } catch { /* sem armazenamento */ }
+}
+
+// o que a pessoa escolheu em cada etapa vai para o painel ao sair dela (o nome digitado não vai)
+function registrar(nome) {
+  if (nome === 'especie') { const n = CURTO[r.especie] || getSpecies(r.especie).name; rastro.resposta('especie', n, `Escolheu a espécie: ${n}`); }
+  if (nome === 'nome') { const s = { f: 'Fêmea', m: 'Macho', '?': 'Não sei' }[r.sexo]; rastro.resposta('sexo', s, `Deu um nome e marcou: ${s}`); }
+  if (nome === 'cor') rastro.resposta('cor', r.corNome, `Cor das penas: ${r.corNome}`);
+  if (nome === 'medos') { const m = r.medos.map((i) => MEDOS(false)[i]); rastro.resposta('medos', m, m.length ? `Preocupações: ${m.join('; ')}` : 'Não marcou nenhuma preocupação'); }
+  if (nome === 'som') { const s = SONS.find((x) => x[0] === r.som)[1]; rastro.resposta('som', s, `Som do aviso: ${s}`); }
+  if (nome === 'horas') rastro.resposta('horas', r.horas.map((h) => `${h}h`), `Horários: ${r.horas.map((h) => `${h}h`).join(', ')}`);
+  if (nome === 'pronto') rastro.resposta('teste', '', `Marcou ${feitos.size} de 3 cuidados no app de teste`);
+}
+
+function marcar(nome) { try { window.fbq?.('trackCustom', 'Funil', { etapa: nome }); } catch { /* sem pixel */ } }
+
+let timer;
+function mostrar(i, voltando = false) {
+  clearTimeout(timer);
+  if (i > etapa) registrar(ETAPAS[etapa]);
+  etapa = Math.max(0, Math.min(ETAPAS.length - 1, i));
+  const nome = ETAPAS[etapa];
+  const v = T[nome]();
+  $('corpo').innerHTML = v.html;
+  $('voltar').hidden = etapa === 0 || nome === 'montando';
+  $('progresso').style.width = `${Math.round((etapa / (ETAPAS.length - 1)) * 100)}%`;
+  $('rodape').innerHTML = v.botao
+    ? (v.link ? `<a class="btn sol" id="seguir" href="${esc(linkCheckout())}" style="display:grid;place-items:center;text-decoration:none">${esc(v.botao)}</a><p class="nota" style="margin-top:10px">Pagamento seguro pela Cakto</p>`
+      : `<button type="button" class="btn${v.sol ? ' sol' : ''}" id="seguir">${esc(v.botao)}</button>`)
+    : '';
+  const b = $('seguir');
+  if (b && !v.link) { b.disabled = Boolean(v.trava?.()); b.addEventListener('click', () => mostrar(etapa + 1)); }
+  if (b && v.link) b.addEventListener('click', () => { guardarNoApp(); rastro.pagamento(); marcar('checkout'); try { window.fbq?.('track', 'InitiateCheckout', { value: 17.90, currency: 'BRL' }); } catch { /* sem pixel */ } });
+  ligar(nome, v);
+  rastro.etapa(`f-${nome}`);
+  if (!voltando) { scrollTo(0, 0); marcar(nome); }
+  if (nome === 'montando') animarMontagem();
+}
+
+function ligar(nome, v) {
+  const c = $('corpo');
+  if (nome === 'especie') c.querySelectorAll('[data-esp]').forEach((b) => b.addEventListener('click', () => {
+    if (r.especie !== b.dataset.esp) { r.especie = b.dataset.esp; r.cor = null; r.corNome = CORES[r.especie][0][0]; }
+    c.querySelectorAll('[data-esp]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    setTimeout(() => mostrar(etapa + 1), reduz ? 0 : 220);
+  }));
+  if (nome === 'nome') {
+    const inp = $('nome');
+    const atual = () => { $('seguir').disabled = !r.nome.trim(); const p = c.querySelector('.placa'); if (r.nome.trim()) { if (p) p.textContent = r.nome.trim(); else c.querySelector('.palco').insertAdjacentHTML('afterbegin', `<span class="placa">${esc(r.nome.trim())}</span>`); } else p?.remove(); };
+    inp.addEventListener('input', () => { r.nome = inp.value; atual(); });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && r.nome.trim()) mostrar(etapa + 1); });
+    c.querySelectorAll('[data-nome]').forEach((b) => b.addEventListener('click', () => { r.nome = inp.value = b.dataset.nome; atual(); pular(); }));
+    c.querySelectorAll('[data-sexo]').forEach((b) => b.addEventListener('click', () => { r.sexo = b.dataset.sexo; c.querySelectorAll('[data-sexo]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); atual(); }));
+  }
+  if (nome === 'cor') {
+    const pintar = () => { $('ave').innerHTML = passaro(r.especie, r.cor, 'happy'); pular(); };
+    c.querySelectorAll('button[data-cornome]').forEach((b) => b.addEventListener('click', () => {
+      r.cor = b.dataset.cor || null; r.corNome = b.dataset.cornome;
+      c.querySelectorAll('.cor').forEach((x) => x.setAttribute('aria-checked', String(x === b))); pintar();
+    }));
+    $('outracor').addEventListener('input', (e) => {
+      r.cor = e.target.value; r.corNome = 'Outra';
+      c.querySelectorAll('.cor').forEach((x) => x.setAttribute('aria-checked', String(x === e.target.parentElement))); pintar();
+    });
+  }
+  if (nome === 'medos') c.querySelectorAll('[data-medo]').forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.medo); r.medos = r.medos.includes(i) ? r.medos.filter((x) => x !== i) : [...r.medos, i];
+    b.setAttribute('aria-checked', String(r.medos.includes(i)));
+  }));
+  if (nome === 'som') c.querySelectorAll('[data-som]').forEach((b) => b.addEventListener('click', () => {
+    r.som = b.dataset.som; tocar(r.som);
+    c.querySelectorAll('[data-som]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+  }));
+  if (nome === 'horas') c.querySelectorAll('[data-hora]').forEach((b) => b.addEventListener('click', () => {
+    const h = b.dataset.hora; r.horas = r.horas.includes(h) ? r.horas.filter((x) => x !== h) : [...r.horas, h].sort((a, z) => a - z);
+    b.setAttribute('aria-checked', String(r.horas.includes(h))); $('seguir').disabled = !r.horas.length;
+  }));
+  if (nome === 'pronto') c.querySelectorAll('[data-item]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.item; if (feitos.has(id)) feitos.delete(id); else { feitos.add(id); tocar(r.som); }
+    mostrar(etapa, true); pular();
+  }));
+}
+
+function animarMontagem() {
+  const ps = [...document.querySelectorAll('.passo')];
+  let k = 0;
+  const passo = () => {
+    if (ETAPAS[etapa] !== 'montando') return;
+    if (k < ps.length) { ps[k++].classList.add('ok'); pular(); timer = setTimeout(passo, reduz ? 150 : 650); }
+    else timer = setTimeout(() => { tocar(r.som); mostrar(etapa + 1); }, 500);
+  };
+  timer = setTimeout(passo, 400);
+}
+
+$('voltar').addEventListener('click', () => mostrar(ETAPAS[etapa - 1] === 'montando' ? etapa - 2 : etapa - 1, true));
+mostrar(0);
+}
+</script>
+</body>
+</html>

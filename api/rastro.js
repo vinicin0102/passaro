@@ -17,6 +17,13 @@ function header(request, name) {
   try { return str(decodeURIComponent(v), 60); } catch { return str(v, 60); }
 }
 
+// respostas do funil /comecar/ (só escolhas de botão; o nome digitado não vem)
+function limparRespostas(x) {
+  if (!x || typeof x !== 'object') return {};
+  const lista = (v, n, tam) => (Array.isArray(v) ? v.slice(0, n).map((s) => str(s, tam)) : []);
+  return { especie: str(x.especie, 30), sexo: str(x.sexo, 12), cor: str(x.cor, 20), som: str(x.som, 20), medos: lista(x.medos, 6, 60), horas: lista(x.horas, 4, 6) };
+}
+
 function limparResumo(r, request, agora) {
   const u = r.utm || {};
   return {
@@ -28,10 +35,14 @@ function limparResumo(r, request, agora) {
     secao: str(r.secao, 30),
     secaoMax: str(r.secaoMax, 30),
     acao: str(r.acao, 120),
-    secoes: Array.isArray(r.secoes) ? r.secoes.slice(0, 20).map((s) => str(s, 30)) : [],
+    secoes: Array.isArray(r.secoes) ? r.secoes.slice(0, 30).map((s) => str(s, 30)) : [],
     tempo: num(r.tempo, 0, 86400),
     cliques: num(r.cliques, 0, 5000),
     checkout: bool(r.checkout),
+    funil: bool(r.funil),
+    etapa: str(r.etapa, 30),
+    etapaMax: str(r.etapaMax, 30),
+    respostas: limparRespostas(r.respostas),
     demo: bool(r.demo),
     video: { play: bool(r.video?.play), max: num(r.video?.max, 0, 100) },
     aba: r.aba === 'oculta' ? 'oculta' : 'visivel',

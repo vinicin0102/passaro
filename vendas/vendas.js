@@ -1,9 +1,9 @@
 // Piu · página de vendas
 import { getSpecies, buildChecklist } from '/shared/data.js';
 
-// Link do checkout (Cakto). Enquanto estiver vazio, os botões levam até a oferta.
-// Os parâmetros da URL (utm_*, fbclid...) são repassados ao checkout.
-const CHECKOUT = 'https://pay.cakto.com.br/6sx39z8_1449922';
+// Os botões "Montar meu app" levam ao funil /comecar/, que termina no checkout da Cakto.
+// Os parâmetros da URL (utm_*, fbclid...) seguem junto, até o checkout.
+const FUNIL = '/comecar/';
 
 const CHIPS = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia'];
 const SHORT_NAME = { periquito: 'Periquito', papagaio: 'Papagaio', jandaia: 'Jandaia' };
@@ -163,22 +163,12 @@ function atualizar(acabouDeMarcar = false) {
 }
 
 // ---------- checkout ----------
-function linkCheckout() {
-  if (!CHECKOUT) return null;
-  const url = new URL(CHECKOUT);
-  new URLSearchParams(location.search).forEach((v, k) => { if (!url.searchParams.has(k)) url.searchParams.set(k, v); });
-  return url.toString();
-}
-
 function ligarCheckout() {
-  const link = linkCheckout();
-  if (!link) return;
-  document.querySelectorAll('[data-checkout]').forEach((a) => {
+  const link = FUNIL + location.search;
+  document.querySelectorAll('[data-funil]').forEach((a) => {
     a.href = link;
-    // Meta Pixel: clique em qualquer botão de compra
-    a.addEventListener('click', () => {
-      if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: 'Piu', content_ids: ['piu'], content_type: 'product', value: 17.90, currency: 'BRL', num_items: 1 });
-    });
+    // Meta Pixel: começou a montar o app (o InitiateCheckout fica no fim do funil, no botão de pagar)
+    a.addEventListener('click', () => { if (window.fbq) fbq('trackCustom', 'ComecouFunil'); });
   });
 }
 

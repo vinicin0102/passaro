@@ -1,5 +1,16 @@
 // Piu · painel de visitas da página de vendas (dados de /api/painel)
-import { SECOES, nomeSecao, indiceSecao } from '/vendas/secoes.js';
+import { SECOES, ETAPAS, TODAS, nomeLugar as nomeSecao, indiceSecao, indiceEtapa } from '/vendas/secoes.js';
+
+const I_OFERTA = indiceEtapa('f-oferta');
+const completou = (v) => v.funil && indiceEtapa(v.etapaMax) >= I_OFERTA;
+// situação no funil, em palavras
+function situacaoFunil(v) {
+  if (!v.funil) return '';
+  if (v.checkout && v.etapa === 'f-pagar') return 'foi para o pagamento';
+  if (aoVivo(v) && v.etapa) return `agora em: ${nomeSecao(v.etapa).replace('Funil · ', '')}`;
+  if (v.etapa) return `saiu em: ${nomeSecao(v.etapa).replace('Funil · ', '')}`;
+  return 'abriu';
+}
 
 const CHAVE = 'piu:painel-senha';
 const AO_VIVO_MS = 40000;   // sem sinal há mais que isso = não está mais na página
@@ -89,6 +100,8 @@ function desenhar() {
   const nVideo = lista.filter((v) => v.video?.play).length;
   const nOferta = lista.filter((v) => indiceSecao(v.secaoMax) >= indiceSecao('oferta')).length;
   const nCompra = lista.filter((v) => v.checkout).length;
+  const noFunil = lista.filter((v) => v.funil);
+  const nCompleto = noFunil.filter(completou).length;
   const tempoMedio = total ? lista.reduce((s, v) => s + (v.tempo || 0), 0) / total : 0;
 
   $('k-agora').textContent = vivos.length;
@@ -97,6 +110,10 @@ function desenhar() {
   $('k-video-n').textContent = `${nVideo} de ${total}`;
   $('k-oferta').textContent = `${pct(nOferta, total)}%`;
   $('k-oferta-n').textContent = `${nOferta} de ${total}`;
+  $('k-funil').textContent = `${pct(noFunil.length, total)}%`;
+  $('k-funil-n').textContent = `${noFunil.length} de ${total}`;
+  $('k-completo').textContent = `${pct(nCompleto, noFunil.length)}%`;
+  $('k-completo-n').textContent = `${nCompleto} de ${noFunil.length} que abriram`;
   $('k-compra').textContent = `${pct(nCompra, total)}%`;
   $('k-compra-n').textContent = `${nCompra} de ${total}`;
   $('k-tempo').textContent = duracao(tempoMedio);
@@ -107,13 +124,16 @@ function desenhar() {
   const foram = lista.filter((v) => !aoVivo(v));
   $('saidas').classList.add('saida');
   desenharBarras($('saidas'), SECOES.map((s) => ({ nome: s.nome, n: foram.filter((v) => v.secao === s.id).length })), foram.length, 'Ninguém saiu ainda: todas as visitas do período estão com a página aberta.');
+  desenharBarras($('funil-etapas'), ETAPAS.map((s, i) => ({ nome: s.nome.replace('Funil · ', ''), n: noFunil.filter((v) => indiceEtapa(v.etapaMax) >= i).length })), noFunil.length, 'Ninguém abriu o funil neste período ainda.');
+  const sairamFunil = noFunil.filter((v) => !aoVivo(v) && !(v.checkout && v.etapa === 'f-pagar'));
+  desenharBarras($('funil-saidas'), ETAPAS.slice(0, -1).map((s) => ({ nome: s.nome.replace('Funil · ', ''), n: sairamFunil.filter((v) => (v.etapa || 'f-inicio') === s.id).length })), sairamFunil.length, 'Ninguém saiu do funil sem pagar neste período.');
   desenharTabela(lista);
   atualizarOrigens();
 }
 
 function desenharMapa(vivos) {
   const mapa = $('mapa');
-  mapa.innerHTML = SECOES.map((s) => {
+  mapa.innerHTML = TODAS.map((s) => {
     const aqui = vivos.filter((v) => v.secao === s.id);
     const chips = aqui.map((v) => `<button type="button" class="pessoa${v.checkout ? ' comprou' : ''}" data-sid="${esc(v.sid)}" title="${esc(v.acao || '')}">${esc(lugar(v) !== '—' ? lugar(v) : aparelho(v))} · ${esc(duracao(v.tempo))}</button>`).join('');
     return `<div class="faixa"><div class="nome">${esc(s.nome)}<small>${aqui.length ? `${aqui.length} ${aqui.length === 1 ? 'pessoa' : 'pessoas'}` : ''}</small></div><div class="pessoas">${chips}</div></div>`;
@@ -143,7 +163,7 @@ function desenharTabela(lista) {
       <td>${aoVivo(v) ? '<span class="tag sim">ainda na página</span>' : esc(nomeSecao(v.secao))}</td>
       <td>${esc(duracao(v.tempo))}</td>
       <td>${v.video?.play ? `<span class="tag sim">${v.video.max || 0}%</span>` : '<span class="tag nao">não</span>'}</td>
-      <td>${v.checkout ? '<span class="tag sim">clicou</span>' : '<span class="tag nao">não</span>'}</td>
+      <td>${!v.funil ? '<span class="tag nao">não abriu</span>' : v.checkout && v.etapa === 'f-pagar' ? '<span class="tag sim">foi pagar</span>' : `${completou(v) ? '<span class="tag sim">completou</span> ' : ''}${esc(situacaoFunil(v))}`}</td>
     </tr>`).join('');
 }
 
@@ -179,12 +199,15 @@ async function atualizarDetalhe(primeira = false) {
     aparelho(v), v.tela && `tela ${v.tela}`, `origem: ${origem(v)}`, u.medium && `meio: ${u.medium}`, u.content && `anúncio: ${u.content}`,
     u.term && `termo: ${u.term}`, v.volta ? 'já tinha visitado antes' : 'primeira visita', `rolou até ${v.pctMax || 0}%`,
     `${v.cliques || 0} toques/cliques`, v.video?.play ? `vídeo: viu ${v.video.max || 0}%` : 'não deu play no vídeo',
-    v.demo ? 'testou o checklist' : null, v.checkout ? 'clicou em comprar' : 'não clicou em comprar',
+    v.demo ? 'testou o checklist' : null,
+    v.funil ? `funil: ${situacaoFunil(v)}${completou(v) ? ' (completou)' : ''}` : 'não abriu o funil',
+    v.respostas?.especie && `espécie: ${v.respostas.especie}`, v.respostas?.sexo && `sexo: ${v.respostas.sexo}`, v.respostas?.cor && `cor: ${v.respostas.cor}`,
+    v.respostas?.medos?.length && `preocupa: ${v.respostas.medos.join('; ')}`, v.respostas?.som && `som: ${v.respostas.som}`, v.respostas?.horas?.length && `avisos: ${v.respostas.horas.join(', ')}`,
   ].filter(Boolean);
   $('d-chips').innerHTML = chips.map((c) => `<span>${esc(c)}</span>`).join('');
   desenharCaminho(v);
   $('d-eventos').innerHTML = v.eventos.map((e) => `
-    <li class="${e.tipo === 'clique' && /compra/i.test(e.txt || '') ? 'compra' : ''}">
+    <li class="${e.tipo === 'clique' && /compra|pagamento|Montar meu app/i.test(e.txt || '') ? 'compra' : ''}">
       <time>${relogio(Math.max(0, (e.t - v.inicio) / 1000))}</time>
       <span class="ic" aria-hidden="true">${ICONE[e.tipo] || '•'}</span>
       <span>${esc(e.txt || e.tipo)}</span>
@@ -197,18 +220,19 @@ function desenharCaminho(v) {
   const pts = [];
   for (const e of v.eventos) {
     if (e.tipo !== 'secao') continue;
-    const s = SECOES.find((x) => x.nome === e.txt);
-    if (s) pts.push({ x: Math.max(0, (e.t - v.inicio) / 1000), y: SECOES.indexOf(s), nome: s.nome });
+    const s = TODAS.find((x) => x.nome === e.txt);
+    if (s) pts.push({ x: Math.max(0, (e.t - v.inicio) / 1000), y: TODAS.indexOf(s), nome: s.nome });
   }
   if (!pts.length) { caixa.innerHTML = '<p class="vazio">Ainda sem movimento.</p>'; return; }
   const fimX = Math.max(pts[pts.length - 1].x + 1, ((aoVivo(v) ? agora() : v.ultimo) - v.inicio) / 1000);
-  const W = 460, ROW = 22, ESQ = 118, TOPO = 8, H = TOPO + ROW * SECOES.length + 22;
+  const LIN = v.funil ? TODAS : SECOES;
+  const W = 460, ROW = 22, ESQ = 150, TOPO = 8, H = TOPO + ROW * LIN.length + 22;
   const X = (s) => ESQ + (s / fimX) * (W - ESQ - 10);
   const Y = (i) => TOPO + i * ROW + ROW / 2;
   let d = `M${X(pts[0].x)},${Y(pts[0].y)}`;
   for (let i = 1; i < pts.length; i++) d += ` H${X(pts[i].x)} V${Y(pts[i].y)}`;
   d += ` H${X(fimX)}`;
-  const linhas = SECOES.map((s, i) => `<line class="grade" x1="${ESQ}" x2="${W - 10}" y1="${Y(i)}" y2="${Y(i)}"/><text class="rot-eixo" x="${ESQ - 8}" y="${Y(i) + 4}" text-anchor="end">${esc(s.nome)}</text>`).join('');
+  const linhas = LIN.map((s, i) => `<line class="grade" x1="${ESQ}" x2="${W - 10}" y1="${Y(i)}" y2="${Y(i)}"/><text class="rot-eixo" x="${ESQ - 8}" y="${Y(i) + 4}" text-anchor="end">${esc(s.nome)}</text>`).join('');
   const pontos = pts.map((p) => `<circle class="ponto" cx="${X(p.x)}" cy="${Y(p.y)}" r="4"/>`).join('');
   caixa.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Caminho da visita pelas partes da página">
     ${linhas}<path class="traco" d="${d}"/>${pontos}

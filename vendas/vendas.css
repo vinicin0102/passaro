@@ -181,7 +181,8 @@ section h2 { font-size: clamp(27px, 7.4vw, 38px); }
 }
 .barra b { color: var(--gema); margin-left: 4px; }
 .barra.on { transform: none; }
-.barra-btn { background: var(--gema); color: var(--tinta); font-family: var(--f-tit); font-size: 17px; border-radius: 999px; padding: 10px 22px; }
+.barra-btn { background: var(--gema); color: var(--tinta); font-family: var(--f-tit); font-size: 17px; border-radius: 999px; padding: 10px 18px; white-space: nowrap; flex: none; }
+.barra > span:first-child { min-width: 0; line-height: 1.2; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

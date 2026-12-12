@@ -2,7 +2,10 @@
 // Manda para /api/rastro o que o visitante faz: até onde rolou, em que parte está, cliques,
 // vídeo, troca de aba e saída. O painel (/painel/) mostra isso ao vivo e guarda o histórico.
 // Não coleta nada digitado nem dado pessoal.
-import { SECOES } from '/vendas/secoes.js';
+// Também roda no funil /comecar/, continuando a mesma visita: o funil avisa cada etapa por `rastro`.
+import { SECOES, ETAPAS, nomeLugar, indiceEtapa } from '/vendas/secoes.js';
+
+const NO_FUNIL = location.pathname.startsWith('/comecar');
 
 const ENDPOINT = '/api/rastro';
 const A_CADA = 5000;      // manda o que acumulou a cada 5 s
@@ -47,18 +50,24 @@ try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catc
 const resumo = {
   inicio: Number(inicioGuardado) || agora(), pagina: location.pathname, pct: 0, pctMax: 0, secao: '', secaoMax: '', secoes: [],
   tempo: 0, cliques: 0, checkout: false, demo: false, video: { play: false, max: 0 },
+  funil: NO_FUNIL, etapa: '', etapaMax: '', respostas: {},
   aba: document.visibilityState === 'hidden' ? 'oculta' : 'visivel', saiu: false, volta: voltou,
   dispositivo, so, navegador, tela: `${screen.width}x${screen.height}`, ref, utm,
 };
 // se a página foi recarregada na mesma aba, continua a visita de onde estava
 let recarregou = false;
+let veioDe = '';
 try {
   const antes = JSON.parse(sessionStorage.getItem('piu:resumo') || 'null');
   if (antes) {
     recarregou = true;
-    for (const k of ['pctMax', 'secaoMax', 'secoes', 'tempo', 'cliques', 'checkout', 'demo', 'video']) if (antes[k] !== undefined) resumo[k] = antes[k];
+    veioDe = antes.pagina || '';
+    for (const k of ['pct', 'pctMax', 'secaoMax', 'secoes', 'tempo', 'cliques', 'checkout', 'demo', 'video', 'etapaMax', 'respostas']) if (antes[k] !== undefined) resumo[k] = antes[k];
+    resumo.funil = resumo.funil || Boolean(antes.funil);
+    if (NO_FUNIL) resumo.secao = antes.secao || '';
   }
 } catch { /* sem sessionStorage */ }
+let indoProFunil = false;
 let fila = [];
 let mudou = true;
 let ultimoEnvio = 0;
@@ -96,9 +105,10 @@ function enviar(saindo = false) {
 
 // ---------- rolagem e parte da página ----------
 const partes = SECOES.map((s) => ({ ...s, el: document.querySelector(s.sel) })).filter((s) => s.el);
-const nomeDe = (id) => partes.find((p) => p.id === id)?.nome || id;
+const nomeDe = (id) => nomeLugar(id);
 
 function medir() {
+  if (NO_FUNIL) return;
   const doc = document.documentElement;
   const alto = Math.max(doc.scrollHeight, document.body.scrollHeight);
   const pct = alto > 0 ? Math.min(100, ((scrollY + innerHeight) / alto) * 100) : 100;
@@ -138,10 +148,11 @@ document.addEventListener('click', (e) => {
   if (!alvo) return;
   const onde = nomeDe(resumo.secao);
 
-  const compra = alvo.closest('[data-checkout]');
-  if (compra) {
-    resumo.checkout = true;
-    evento('clique', compra.id === 'barra' ? 'Botão de compra · barra fixa' : `Botão de compra · ${onde}`);
+  if (NO_FUNIL) return; // no funil, cada escolha é registrada pelo próprio funil
+  const funil = alvo.closest('[data-funil]');
+  if (funil) {
+    indoProFunil = true;
+    evento('clique', funil.id === 'barra' ? 'Montar meu app · barra fixa' : `Montar meu app · ${onde}`);
     enviar(true); // vai sair da página: manda já
     return;
   }
@@ -183,6 +194,7 @@ if (video) {
 // ---------- aba e saída ----------
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
+    if (indoProFunil || resumo.saiu || resumo.etapa === 'f-pagar') return; // está trocando de página, não de aba
     if (visivelDesde) { resumo.tempo += (agora() - visivelDesde) / 1000; visivelDesde = 0; }
     resumo.aba = 'oculta';
     evento('aba', 'Saiu da aba (trocou de app ou de aba)');
@@ -196,14 +208,44 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 addEventListener('pagehide', () => {
+  if (indoProFunil) { evento('saiu', 'Foi para o funil Montar meu app'); enviar(true); return; }
+  if (resumo.etapa === 'f-pagar') { resumo.saiu = true; evento('saiu', 'Saiu para o pagamento (Cakto)'); enviar(true); return; }
   resumo.saiu = true;
-  evento('saiu', `Saiu da página em: ${nomeDe(resumo.secao)}`, resumo.pct);
+  evento('saiu', NO_FUNIL ? `Saiu do funil em: ${nomeDe(resumo.etapa).replace('Funil · ', '')}` : `Saiu da página em: ${nomeDe(resumo.secao)}`, NO_FUNIL ? undefined : resumo.pct);
   enviar(true);
 });
 
+// ---------- funil /comecar/ ----------
+// O funil chama rastro.etapa('f-especie'), rastro.resposta('especie', 'Periquito'), rastro.pagamento().
+export const rastro = {
+  etapa(id) {
+    if (!ETAPAS.some((e) => e.id === id) || resumo.etapa === id) return;
+    resumo.funil = true;
+    resumo.etapa = id;
+    resumo.secao = id;
+    if (indiceEtapa(id) > indiceEtapa(resumo.etapaMax)) resumo.etapaMax = id;
+    if (!resumo.secoes.includes(id)) resumo.secoes.push(id);
+    evento('secao', nomeDe(id));
+    enviar();
+  },
+  resposta(campo, valor, txt) {
+    resumo.respostas = { ...resumo.respostas, [campo]: valor };
+    if (txt) evento('clique', txt);
+  },
+  pagamento() {
+    resumo.checkout = true;
+    rastro.etapa('f-pagar');
+    evento('clique', 'Clicou em Liberar por R$ 17,90 (foi para o pagamento)');
+    enviar(true);
+  },
+};
+
 // ---------- começo ----------
 const origem = utm.source ? `${utm.source}${utm.campaign ? ` · ${utm.campaign}` : ''}` : ref || 'acesso direto';
-evento('entrou', recarregou ? 'Recarregou a página' : `Entrou na página (${origem})`);
+const comecoTxt = NO_FUNIL
+  ? (veioDe.startsWith('/comecar') ? 'Recarregou o funil' : recarregou ? 'Abriu o funil Montar meu app' : `Entrou direto no funil (${origem})`)
+  : (veioDe.startsWith('/comecar') ? 'Voltou do funil para a página' : recarregou ? 'Recarregou a página' : `Entrou na página (${origem})`);
+evento('entrou', comecoTxt);
 medir();
 enviar();
 

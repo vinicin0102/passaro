@@ -43,7 +43,9 @@
       <div class="kpi"><span class="rot">Visitas</span><strong id="k-visitas">0</strong></div>
       <div class="kpi"><span class="rot">Deram play no vídeo</span><strong id="k-video">0%</strong><span class="det" id="k-video-n"></span></div>
       <div class="kpi"><span class="rot">Chegaram na oferta</span><strong id="k-oferta">0%</strong><span class="det" id="k-oferta-n"></span></div>
-      <div class="kpi"><span class="rot">Clicaram em comprar</span><strong id="k-compra">0%</strong><span class="det" id="k-compra-n"></span></div>
+      <div class="kpi"><span class="rot">Abriram o funil</span><strong id="k-funil">0%</strong><span class="det" id="k-funil-n"></span></div>
+      <div class="kpi"><span class="rot">Completaram o funil</span><strong id="k-completo">0%</strong><span class="det" id="k-completo-n"></span></div>
+      <div class="kpi"><span class="rot">Foram para o pagamento</span><strong id="k-compra">0%</strong><span class="det" id="k-compra-n"></span></div>
       <div class="kpi"><span class="rot">Tempo médio na página</span><strong id="k-tempo">0 s</strong></div>
     </section>
 
@@ -66,6 +68,19 @@
       </section>
     </div>
 
+    <div class="duas">
+      <section class="bloco">
+        <h2>Funil Montar meu app: até onde foram</h2>
+        <p class="dica">De quem abriu o funil, quantos chegaram a cada pergunta. Completou = chegou na oferta.</p>
+        <div class="barras" id="funil-etapas"></div>
+      </section>
+      <section class="bloco">
+        <h2>Funil: em qual pergunta saíram</h2>
+        <p class="dica">Onde estava quem abriu o funil e foi embora sem ir para o pagamento.</p>
+        <div class="barras saida" id="funil-saidas"></div>
+      </section>
+    </div>
+
     <section class="bloco">
       <div class="titulo-linha">
         <h2>Todas as visitas gravadas</h2>
@@ -73,7 +88,7 @@
       </div>
       <div class="tabela-rola">
         <table>
-          <thead><tr><th>Quando</th><th>Origem</th><th>Aparelho</th><th>Cidade</th><th>Até onde foi</th><th>Saiu em</th><th>Tempo</th><th>Vídeo</th><th>Comprar</th></tr></thead>
+          <thead><tr><th>Quando</th><th>Origem</th><th>Aparelho</th><th>Cidade</th><th>Até onde foi</th><th>Saiu em</th><th>Tempo</th><th>Vídeo</th><th>Funil</th></tr></thead>
           <tbody id="linhas"></tbody>
         </table>
       </div>
