@@ -157,15 +157,22 @@ document.addEventListener('click', (e) => {
     enviar(true); // vai sair da página: manda já
     return;
   }
-  const guia = alvo.closest('[data-guia]');
-  if (guia && guia.getAttribute('href')?.startsWith('http')) {
+  if (alvo.closest('[data-guia]')) { evento('clique', 'Só o guia: abriu a escolha da espécie'); return; }
+  const opcaoGuia = alvo.closest('#escolha [data-esp]');
+  if (opcaoGuia) { evento('clique', `Só o guia: escolheu ${opcaoGuia.dataset.esp}`); return; }
+  const pagarGuia = alvo.closest('[data-guia-pagar]');
+  if (pagarGuia) {
+    if (!pagarGuia.getAttribute('href')?.startsWith('http')) { evento('clique', 'Só o guia: tocou em pagar sem escolher a espécie'); return; }
     indoPagarGuia = true;
     resumo.checkout = true;
     resumo.plano = 'guia';
-    evento('clique', 'Escolheu Só o guia R$ 17,90 (foi para o pagamento)');
+    resumo.respostas = { ...resumo.respostas, especie: pagarGuia.dataset.especie || '' };
+    evento('clique', `Só o guia (${pagarGuia.dataset.especie}) R$ 17,90: foi para o pagamento`);
     enviar(true);
     return;
   }
+  const arte = alvo.closest('.arte');
+  if (arte) { evento('clique', `Ampliou a arte: ${arte.querySelector('img')?.alt.replace('Guia visual: ', '') || arte.dataset.g}`); return; }
   const especie = alvo.closest('.especie');
   if (especie) { resumo.demo = true; evento('clique', `Checklist: escolheu ${texto(especie)}`); return; }
   const item = alvo.closest('#itens button');
