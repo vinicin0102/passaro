@@ -5,7 +5,7 @@ import { getSpecies, buildChecklist } from '/shared/data.js';
 // O Só o guia (R$ 17,90) vai direto para o checkout do guia.
 // Os parâmetros da URL (utm_*, fbclid...) seguem junto, até o checkout.
 const FUNIL = '/comecar/';
-const CHECKOUT_GUIA = ''; // PREENCHER: link do checkout do plano Só o guia na Cakto
+const CHECKOUT_GUIA = 'https://pay.cakto.com.br/6sx39z8_1449922'; // plano Só o guia, R$ 17,90
 
 const CHIPS = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia'];
 const SHORT_NAME = { periquito: 'Periquito', papagaio: 'Papagaio', jandaia: 'Jandaia' };
@@ -279,8 +279,7 @@ function ligarBarra() {
   zonas.forEach((z) => io.observe(z));
 }
 
-renderChips();
-montar();
+if ($('demo')) { renderChips(); montar(); } // o checklist de teste saiu da página
 ligarCheckout();
 ligarEscolha();
 ligarEsteiras();

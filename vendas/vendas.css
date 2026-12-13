@@ -278,3 +278,5 @@ sup { font-size: .6em; line-height: 0; }
 
 .demo-sec .video { margin-top: 22px; }
 .demo-tit { font-family: var(--f-tit); font-weight: 700; font-size: 25px; margin: 40px 0 0; line-height: 1.15; }
+.video-sec { text-align: center; }
+.mockup { width: 100%; max-width: 460px; height: auto; margin: 22px auto 0; }
