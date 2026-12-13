@@ -1,11 +1,11 @@
 // Partes da página de vendas, na ordem em que aparecem. Usado pelo rastreio e pelo painel.
 export const SECOES = [
-  { id: 'topo', sel: '.hero', nome: 'Topo e vídeo' },
+  { id: 'topo', sel: '.hero', nome: 'Topo' },
   { id: 'dor', sel: '.dor', nome: 'A dor' },
-  { id: 'checklist', sel: '.demo-sec', nome: 'Checklist de teste' },
-  { id: 'recursos', sel: '.recursos', nome: 'O que tem no Piu' },
-  { id: 'passos', sel: '.passos', nome: 'Como começa' },
-  { id: 'oferta', sel: '.oferta', nome: 'Oferta' },
+  { id: 'guia', sel: '.guia', nome: 'O que tem no guia' },
+  { id: 'recursos', sel: '.recursos', nome: 'Artes do guia (esteira)' },
+  { id: 'video', sel: '.video-sec', nome: 'Vídeo (guia e app)' },
+  { id: 'oferta', sel: '.oferta', nome: 'Planos' },
   { id: 'faq', sel: '.faq', nome: 'Perguntas' },
   { id: 'fim', sel: '.fim', nome: 'Chamada final' },
   { id: 'rodape', sel: '.rodape', nome: 'Rodapé' },
@@ -25,7 +25,7 @@ export const ETAPAS = [
   { id: 'f-horas', nome: 'Funil · horários' },
   { id: 'f-montando', nome: 'Funil · montando o app' },
   { id: 'f-pronto', nome: 'Funil · app pronto' },
-  { id: 'f-oferta', nome: 'Funil · oferta R$ 17,90' },
+  { id: 'f-oferta', nome: 'Funil · oferta Completo R$ 27,90' },
   { id: 'f-pagar', nome: 'Foi para o pagamento' },
 ];
 export const TODAS = [...SECOES, ...ETAPAS];

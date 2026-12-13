@@ -1,9 +1,11 @@
 // Piu · página de vendas
 import { getSpecies, buildChecklist } from '/shared/data.js';
 
-// Os botões "Montar meu app" levam ao funil /comecar/, que termina no checkout da Cakto.
+// Dois planos. O Completo (R$ 27,90) passa pelo funil /comecar/, que termina no checkout dele na Cakto.
+// O Só o guia (R$ 17,90) vai direto para o checkout do guia.
 // Os parâmetros da URL (utm_*, fbclid...) seguem junto, até o checkout.
 const FUNIL = '/comecar/';
+const CHECKOUT_GUIA = 'https://pay.cakto.com.br/6sx39z8_1449922'; // plano Só o guia, R$ 17,90
 
 const CHIPS = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia'];
 const SHORT_NAME = { periquito: 'Periquito', papagaio: 'Papagaio', jandaia: 'Jandaia' };
@@ -172,6 +174,70 @@ function ligarCheckout() {
   });
 }
 
+// ---------- plano Só o guia: escolher a espécie antes de pagar ----------
+function linkGuia(especie) {
+  if (!CHECKOUT_GUIA) return '#oferta'; // sem link ainda: o botão fica parado
+  const u = new URL(CHECKOUT_GUIA);
+  new URLSearchParams(location.search).forEach((v, k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+  u.searchParams.set('especie', especie);
+  return u.toString();
+}
+
+function ligarEscolha() {
+  const caixa = $('escolha');
+  const pagar = $('escolha-pagar');
+  const opcoes = [...caixa.querySelectorAll('[data-esp]')];
+  let escolhida = '';
+  document.querySelectorAll('[data-guia]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    caixa.showModal();
+  }));
+  opcoes.forEach((b) => b.addEventListener('click', () => {
+    escolhida = b.dataset.esp;
+    opcoes.forEach((o) => o.setAttribute('aria-checked', String(o === b)));
+    pagar.href = linkGuia(escolhida);
+    pagar.dataset.especie = escolhida;
+    pagar.setAttribute('aria-disabled', 'false');
+    pagar.textContent = `Quero o guia ${b.dataset.de}`;
+  }));
+  pagar.addEventListener('click', (e) => {
+    if (!escolhida || !CHECKOUT_GUIA) { e.preventDefault(); if (!escolhida) opcoes[0].focus(); return; }
+    if (window.fbq) fbq('trackCustom', 'ClicouPagar', { plano: 'guia', especie: escolhida, value: 17.90, currency: 'BRL' });
+  });
+  caixa.querySelector('.zoom-fechar').addEventListener('click', () => caixa.close());
+  caixa.addEventListener('click', (e) => { if (e.target === caixa) caixa.close(); }); // tocou fora
+}
+
+// ---------- esteiras infinitas com as artes do guia ----------
+function ligarEsteiras() {
+  document.querySelectorAll('.esteira').forEach((esteira) => {
+    const trilho = esteira.querySelector('.trilho');
+    // duplica as artes para a volta não ter emenda (a animação anda metade do trilho)
+    [...trilho.children].forEach((el) => {
+      const copia = el.cloneNode(true);
+      copia.setAttribute('aria-hidden', 'true');
+      copia.tabIndex = -1;
+      trilho.appendChild(copia);
+    });
+    // no celular, segurar o dedo pausa a esteira
+    let solta;
+    esteira.addEventListener('pointerdown', () => { clearTimeout(solta); esteira.classList.add('pausa'); });
+    const soltar = () => { clearTimeout(solta); solta = setTimeout(() => esteira.classList.remove('pausa'), 1200); };
+    esteira.addEventListener('pointerup', soltar);
+    esteira.addEventListener('pointercancel', soltar);
+    esteira.addEventListener('pointerleave', soltar);
+  });
+
+  const zoom = $('zoom');
+  const img = zoom.querySelector('img');
+  document.querySelectorAll('.arte').forEach((b) => b.addEventListener('click', () => {
+    img.src = `/vendas/img/guia/g/${b.dataset.g}.webp`;
+    img.alt = b.querySelector('img').alt;
+    zoom.showModal();
+  }));
+  zoom.addEventListener('click', () => zoom.close()); // qualquer toque fecha
+}
+
 // ---------- sinais de interesse para o pixel ----------
 function ligarSinais() {
   if (!window.fbq) return;
@@ -213,8 +279,9 @@ function ligarBarra() {
   zonas.forEach((z) => io.observe(z));
 }
 
-renderChips();
-montar();
+if ($('demo')) { renderChips(); montar(); } // o checklist de teste saiu da página
 ligarCheckout();
+ligarEscolha();
+ligarEsteiras();
 ligarSinais();
 ligarBarra();

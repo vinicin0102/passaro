@@ -163,7 +163,7 @@ function desenharTabela(lista) {
       <td>${aoVivo(v) ? '<span class="tag sim">ainda na página</span>' : esc(nomeSecao(v.secao))}</td>
       <td>${esc(duracao(v.tempo))}</td>
       <td>${v.video?.play ? `<span class="tag sim">${v.video.max || 0}%</span>` : '<span class="tag nao">não</span>'}</td>
-      <td>${!v.funil ? '<span class="tag nao">não abriu</span>' : v.checkout && v.etapa === 'f-pagar' ? '<span class="tag sim">foi pagar</span>' : `${completou(v) ? '<span class="tag sim">completou</span> ' : ''}${esc(situacaoFunil(v))}`}</td>
+      <td>${v.plano === 'guia' && v.checkout ? '<span class="tag sim">foi pagar: só o guia</span>' : !v.funil ? '<span class="tag nao">não abriu</span>' : v.checkout && v.etapa === 'f-pagar' ? '<span class="tag sim">foi pagar: Completo</span>' : `${completou(v) ? '<span class="tag sim">completou</span> ' : ''}${esc(situacaoFunil(v))}`}</td>
     </tr>`).join('');
 }
 
@@ -200,6 +200,7 @@ async function atualizarDetalhe(primeira = false) {
     u.term && `termo: ${u.term}`, v.volta ? 'já tinha visitado antes' : 'primeira visita', `rolou até ${v.pctMax || 0}%`,
     `${v.cliques || 0} toques/cliques`, v.video?.play ? `vídeo: viu ${v.video.max || 0}%` : 'não deu play no vídeo',
     v.demo ? 'testou o checklist' : null,
+    v.plano && v.checkout && `foi pagar: ${v.plano === 'guia' ? 'Só o guia R$ 17,90' : 'Completo R$ 27,90'}`,
     v.funil ? `funil: ${situacaoFunil(v)}${completou(v) ? ' (completou)' : ''}` : 'não abriu o funil',
     v.respostas?.especie && `espécie: ${v.respostas.especie}`, v.respostas?.sexo && `sexo: ${v.respostas.sexo}`, v.respostas?.cor && `cor: ${v.respostas.cor}`,
     v.respostas?.medos?.length && `preocupa: ${v.respostas.medos.join('; ')}`, v.respostas?.som && `som: ${v.respostas.som}`, v.respostas?.horas?.length && `avisos: ${v.respostas.horas.join(', ')}`,
