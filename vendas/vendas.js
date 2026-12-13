@@ -1,10 +1,10 @@
 // Piu · página de vendas
 import { getSpecies, buildChecklist } from '/shared/data.js';
 
-// Dois planos. O Completo (R$ 27,90) passa pelo funil /comecar/, que termina no checkout dele na Cakto.
-// O Só o guia (R$ 17,90) vai direto para o checkout do guia.
+// Dois planos, cada um direto no seu checkout da Cakto: o Completo (R$ 27,90)
+// e o Só o guia (R$ 17,90), que antes pede a espécie.
 // Os parâmetros da URL (utm_*, fbclid...) seguem junto, até o checkout.
-const FUNIL = '/comecar/';
+const CHECKOUT_COMPLETO = 'https://pay.cakto.com.br/kkiadk3'; // plano Completo, R$ 27,90
 const CHECKOUT_GUIA = 'https://pay.cakto.com.br/6sx39z8_1449922'; // plano Só o guia, R$ 17,90
 
 const CHIPS = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia'];
@@ -166,19 +166,24 @@ function atualizar(acabouDeMarcar = false) {
 
 // ---------- checkout ----------
 function ligarCheckout() {
-  const link = FUNIL + location.search;
-  document.querySelectorAll('[data-funil]').forEach((a) => {
-    a.href = link;
-    // Meta Pixel: começou a montar o app (o InitiateCheckout é disparado pela Cakto ao abrir o checkout)
-    a.addEventListener('click', () => { if (window.fbq) fbq('trackCustom', 'ComecouFunil'); });
+  document.querySelectorAll('[data-completo]').forEach((a) => {
+    a.href = comUtm(CHECKOUT_COMPLETO).toString();
+    // Meta Pixel: o InitiateCheckout é disparado pela própria Cakto ao abrir o checkout
+    a.addEventListener('click', () => { if (window.fbq) fbq('trackCustom', 'ClicouPagar', { plano: 'completo', value: 27.90, currency: 'BRL' }); });
   });
+}
+
+// leva os parâmetros da visita (utm_*, fbclid...) até o checkout
+function comUtm(link) {
+  const u = new URL(link);
+  new URLSearchParams(location.search).forEach((v, k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+  return u;
 }
 
 // ---------- plano Só o guia: escolher a espécie antes de pagar ----------
 function linkGuia(especie) {
   if (!CHECKOUT_GUIA) return '#oferta'; // sem link ainda: o botão fica parado
-  const u = new URL(CHECKOUT_GUIA);
-  new URLSearchParams(location.search).forEach((v, k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+  const u = comUtm(CHECKOUT_GUIA);
   u.searchParams.set('especie', especie);
   return u.toString();
 }

@@ -157,6 +157,14 @@ document.addEventListener('click', (e) => {
     enviar(true); // vai sair da página: manda já
     return;
   }
+  if (alvo.closest('[data-completo]')) {
+    indoPagarGuia = true; // está indo para o checkout (vale para os dois planos)
+    resumo.checkout = true;
+    resumo.plano = 'completo';
+    evento('clique', `Completo R$ 27,90: foi para o pagamento · ${onde}`);
+    enviar(true);
+    return;
+  }
   if (alvo.closest('[data-guia]')) { evento('clique', 'Só o guia: abriu a escolha da espécie'); return; }
   const opcaoGuia = alvo.closest('#escolha [data-esp]');
   if (opcaoGuia) { evento('clique', `Só o guia: escolheu ${opcaoGuia.dataset.esp}`); return; }
