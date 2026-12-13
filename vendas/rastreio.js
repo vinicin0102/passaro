@@ -50,7 +50,7 @@ try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catc
 const resumo = {
   inicio: Number(inicioGuardado) || agora(), pagina: location.pathname, pct: 0, pctMax: 0, secao: '', secaoMax: '', secoes: [],
   tempo: 0, cliques: 0, checkout: false, demo: false, video: { play: false, max: 0 },
-  funil: NO_FUNIL, etapa: '', etapaMax: '', respostas: {},
+  funil: NO_FUNIL, etapa: '', etapaMax: '', respostas: {}, plano: '',
   aba: document.visibilityState === 'hidden' ? 'oculta' : 'visivel', saiu: false, volta: voltou,
   dispositivo, so, navegador, tela: `${screen.width}x${screen.height}`, ref, utm,
 };
@@ -62,12 +62,13 @@ try {
   if (antes) {
     recarregou = true;
     veioDe = antes.pagina || '';
-    for (const k of ['pct', 'pctMax', 'secaoMax', 'secoes', 'tempo', 'cliques', 'checkout', 'demo', 'video', 'etapaMax', 'respostas']) if (antes[k] !== undefined) resumo[k] = antes[k];
+    for (const k of ['pct', 'pctMax', 'secaoMax', 'secoes', 'tempo', 'cliques', 'checkout', 'demo', 'video', 'etapaMax', 'respostas', 'plano']) if (antes[k] !== undefined) resumo[k] = antes[k];
     resumo.funil = resumo.funil || Boolean(antes.funil);
     if (NO_FUNIL) resumo.secao = antes.secao || '';
   }
 } catch { /* sem sessionStorage */ }
 let indoProFunil = false;
+let indoPagarGuia = false;
 let fila = [];
 let mudou = true;
 let ultimoEnvio = 0;
@@ -156,6 +157,15 @@ document.addEventListener('click', (e) => {
     enviar(true); // vai sair da página: manda já
     return;
   }
+  const guia = alvo.closest('[data-guia]');
+  if (guia && guia.getAttribute('href')?.startsWith('http')) {
+    indoPagarGuia = true;
+    resumo.checkout = true;
+    resumo.plano = 'guia';
+    evento('clique', 'Escolheu Só o guia R$ 17,90 (foi para o pagamento)');
+    enviar(true);
+    return;
+  }
   const especie = alvo.closest('.especie');
   if (especie) { resumo.demo = true; evento('clique', `Checklist: escolheu ${texto(especie)}`); return; }
   const item = alvo.closest('#itens button');
@@ -194,7 +204,7 @@ if (video) {
 // ---------- aba e saída ----------
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
-    if (indoProFunil || resumo.saiu || resumo.etapa === 'f-pagar') return; // está trocando de página, não de aba
+    if (indoProFunil || indoPagarGuia || resumo.saiu || resumo.etapa === 'f-pagar') return; // está trocando de página, não de aba
     if (visivelDesde) { resumo.tempo += (agora() - visivelDesde) / 1000; visivelDesde = 0; }
     resumo.aba = 'oculta';
     evento('aba', 'Saiu da aba (trocou de app ou de aba)');
@@ -209,7 +219,7 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', () => {
   if (indoProFunil) { evento('saiu', 'Foi para o funil Montar meu app'); enviar(true); return; }
-  if (resumo.etapa === 'f-pagar') { resumo.saiu = true; evento('saiu', 'Saiu para o pagamento (Cakto)'); enviar(true); return; }
+  if (indoPagarGuia || resumo.etapa === 'f-pagar') { resumo.saiu = true; evento('saiu', 'Saiu para o pagamento (Cakto)'); enviar(true); return; }
   resumo.saiu = true;
   evento('saiu', NO_FUNIL ? `Saiu do funil em: ${nomeDe(resumo.etapa).replace('Funil · ', '')}` : `Saiu da página em: ${nomeDe(resumo.secao)}`, NO_FUNIL ? undefined : resumo.pct);
   enviar(true);
@@ -234,8 +244,9 @@ export const rastro = {
   },
   pagamento() {
     resumo.checkout = true;
+    resumo.plano = 'completo';
     rastro.etapa('f-pagar');
-    evento('clique', 'Clicou em Liberar por R$ 17,90 (foi para o pagamento)');
+    evento('clique', 'Clicou em Liberar o Completo por R$ 27,90 (foi para o pagamento)');
     enviar(true);
   },
 };

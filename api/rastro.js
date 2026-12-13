@@ -43,6 +43,7 @@ function limparResumo(r, request, agora) {
     etapa: str(r.etapa, 30),
     etapaMax: str(r.etapaMax, 30),
     respostas: limparRespostas(r.respostas),
+    plano: r.plano === 'guia' || r.plano === 'completo' ? r.plano : '',
     demo: bool(r.demo),
     video: { play: bool(r.video?.play), max: num(r.video?.max, 0, 100) },
     aba: r.aba === 'oculta' ? 'oculta' : 'visivel',

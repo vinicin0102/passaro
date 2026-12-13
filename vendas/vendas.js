@@ -1,9 +1,11 @@
 // Piu · página de vendas
 import { getSpecies, buildChecklist } from '/shared/data.js';
 
-// Os botões "Montar meu app" levam ao funil /comecar/, que termina no checkout da Cakto.
+// Dois planos. O Completo (R$ 27,90) passa pelo funil /comecar/, que termina no checkout dele na Cakto.
+// O Só o guia (R$ 17,90) vai direto para o checkout do guia.
 // Os parâmetros da URL (utm_*, fbclid...) seguem junto, até o checkout.
 const FUNIL = '/comecar/';
+const CHECKOUT_GUIA = ''; // PREENCHER: link do checkout do plano Só o guia na Cakto
 
 const CHIPS = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia'];
 const SHORT_NAME = { periquito: 'Periquito', papagaio: 'Papagaio', jandaia: 'Jandaia' };
@@ -169,6 +171,13 @@ function ligarCheckout() {
     a.href = link;
     // Meta Pixel: começou a montar o app (o InitiateCheckout é disparado pela Cakto ao abrir o checkout)
     a.addEventListener('click', () => { if (window.fbq) fbq('trackCustom', 'ComecouFunil'); });
+  });
+  if (!CHECKOUT_GUIA) return; // sem link ainda: o botão fica parado na oferta
+  const u = new URL(CHECKOUT_GUIA);
+  new URLSearchParams(location.search).forEach((v, k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+  document.querySelectorAll('[data-guia]').forEach((a) => {
+    a.href = u.toString();
+    a.addEventListener('click', () => { if (window.fbq) fbq('trackCustom', 'ClicouPagar', { plano: 'guia', value: 17.90, currency: 'BRL' }); });
   });
 }
 

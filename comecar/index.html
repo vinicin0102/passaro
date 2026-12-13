@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monte o app da sua ave</title>
-<meta name="claude:search" content="Funil de teste em que a pessoa monta o app Piu da sua ave passo a passo: escolhe a espécie, o nome, a cor das penas, o som e os horários dos avisos, vê o app pronto com o checklist do dia e no fim libera o acesso por R$ 17,90. Parece o cadastro de um aplicativo de celular, com uma ave desenhada que muda a cada escolha. Também chamado de quiz de vendas ou onboarding com paywall.">
+<meta name="claude:search" content="Funil de teste em que a pessoa monta o app Piu da sua ave passo a passo: escolhe a espécie, o nome, a cor das penas, o som e os horários dos avisos, vê o app pronto com o checklist do dia e no fim libera o plano Completo (app, guia de 150 doenças e bônus) por R$ 27,90. Parece o cadastro de um aplicativo de celular, com uma ave desenhada que muda a cada escolha. Também chamado de quiz de vendas ou onboarding com paywall.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,7 +129,9 @@ p{margin:0}
 import { SPECIES, getSpecies, buildChecklist, CATEGORIES } from '/shared/data.js';
 import { rastro } from '/vendas/rastreio.js';
 {
-const CHECKOUT = 'https://pay.cakto.com.br/6sx39z8_1449922';
+// PREENCHER: link do checkout do plano Completo (R$ 27,90) na Cakto.
+// O link antigo (https://pay.cakto.com.br/6sx39z8_1449922) é do app sozinho por R$ 17,90.
+const CHECKOUT = '';
 const ORDEM = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia', 'outra'];
 const CURTO = { periquito: 'Periquito', papagaio: 'Papagaio', jandaia: 'Jandaia', outra: 'Outra ave' };
 const NOMES = { calopsita: ['Pipoca', 'Kiwi', 'Mel', 'Floquinho'], periquito: ['Kiwi', 'Azulzinho', 'Pingo', 'Lua'], agapornis: ['Lulu', 'Romeu', 'Julieta', 'Kiwi'], canario: ['Amarelinho', 'Sol', 'Piu', 'Mel'], papagaio: ['Louro', 'Juca', 'Zé', 'Lola'], ringneck: ['Jade', 'Kiwi', 'Limão', 'Bento'], mandarim: ['Pingo', 'Tico', 'Teco', 'Mimi'], jandaia: ['Sol', 'Manga', 'Kiko', 'Pituca'], outra: ['Piu', 'Pipoca', 'Kiwi', 'Mel'] };
@@ -291,18 +293,23 @@ const T = {
     const sp = getSpecies(r.especie);
     return {
       html: `<div class="resumo"><span class="av">${passaro(r.especie, r.cor, 'happy')}</span><div><b>App ${da()}</b><span>${esc(sp.name)} · ${esc(r.corNome.toLowerCase())} · avisos às ${r.horas.map((h) => `${h}h`).join(' e ')}</span></div></div>
-      <div class="oferta"><h2>Libere o app ${da()}</h2><ul>
-        <li>Checklist todo dia, feito para ${esc(sp.name.toLowerCase())}</li><li>${aa().replace(/^./, (c) => c.toUpperCase())} te avisa se faltar algum cuidado</li>
-        <li>Dra. Pena: IA que analisa fotos da sua ave</li><li>Aulas, receitas e lista do que nunca dar</li><li>Acompanhamento de peso</li></ul>
-        <div class="preco"><small>R$</small>17,90</div>
+      <div class="oferta"><h2>Plano Completo</h2><ul>
+        <li>App ${da()}: checklist todo dia, feito para ${esc(sp.name.toLowerCase())}, e avisos se faltar algum cuidado</li>
+        <li>Guia de 150 doenças e cuidados, para imprimir ou abrir no celular</li>
+        <li>Acesso ilimitado à Dra. Pena, IA que analisa fotos da sua ave</li>
+        <li>5 kg de sementes selecionadas para a dieta ${da()}, pedidas pelo app</li>
+        <li><span>5 cotas no sorteio de um viveiro completo<sup>*</sup></span></li></ul>
+        <div class="preco"><small>R$</small>27,90</div>
         <div class="confia"><span>Pix ou cartão</span><span>O acesso chega na hora no seu e-mail e no seu WhatsApp</span><span>Android e iPhone, sem baixar na loja</span></div></div>
-      <div class="garantia"><span class="selo">7<small>DIAS</small></span><p><b>7 dias de garantia.</b> Se não gostar, peça o reembolso e devolvemos o seu dinheiro.</p></div>`,
-      botao: 'Liberar por R$ 17,90', sol: true, link: true,
+      <div class="garantia"><span class="selo">15<small>DIAS</small></span><p><b>15 dias de garantia.</b> Se não gostar, peça o reembolso e devolvemos o seu dinheiro.</p></div>
+      <p class="nota"><sup>*</sup>Sorteio conforme regulamento. Certificado de autorização SPA/MF nº [PREENCHER].</p>`,
+      botao: 'Liberar por R$ 27,90', sol: true, link: true,
     };
   },
 };
 
 function linkCheckout() {
+  if (!CHECKOUT) return '#';
   const u = new URL(CHECKOUT);
   new URLSearchParams(location.search).forEach((v, k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
   return u.toString();
@@ -347,7 +354,7 @@ function mostrar(i, voltando = false) {
     : '';
   const b = $('seguir');
   if (b && !v.link) { b.disabled = Boolean(v.trava?.()); b.addEventListener('click', () => mostrar(etapa + 1)); }
-  if (b && v.link) b.addEventListener('click', () => { guardarNoApp(); rastro.pagamento(); marcar('checkout'); try { window.fbq?.('trackCustom', 'ClicouPagar', { value: 17.90, currency: 'BRL' }); } catch { /* sem pixel; o InitiateCheckout fica com a Cakto */ } });
+  if (b && v.link) b.addEventListener('click', () => { guardarNoApp(); rastro.pagamento(); marcar('checkout'); try { window.fbq?.('trackCustom', 'ClicouPagar', { plano: 'completo', value: 27.90, currency: 'BRL' }); } catch { /* sem pixel; o InitiateCheckout fica com a Cakto */ } });
   ligar(nome, v);
   rastro.etapa(`f-${nome}`);
   if (!voltando) { scrollTo(0, 0); marcar(nome); }
