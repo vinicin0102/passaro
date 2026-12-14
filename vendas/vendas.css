@@ -286,3 +286,9 @@ sup { font-size: .6em; line-height: 0; }
 .demo-tit { font-family: var(--f-tit); font-weight: 700; font-size: 25px; margin: 40px 0 0; line-height: 1.15; }
 .video-sec { text-align: center; }
 .mockup { width: 100%; max-width: 460px; height: auto; margin: 22px auto 0; }
+
+/* provas sociais antes/depois, perto dos planos */
+.provas { text-align: center; }
+.provas-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 760px; margin: 26px auto 0; padding: 0 18px; }
+.provas-grade img { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 18px 34px -18px rgba(22, 69, 47, .45); }
+@media (max-width: 520px) { .provas-grade { grid-template-columns: 1fr; max-width: 420px; } }
