@@ -243,12 +243,30 @@ function ligarEsteiras() {
   zoom.addEventListener('click', () => zoom.close()); // qualquer toque fecha
 }
 
+// ---------- VSL: começa sozinha e muda, sem controles; o toque liga o som e volta ao início ----------
+function ligarVsl() {
+  const box = document.querySelector('.vsl'); if (!box) return;
+  const video = box.querySelector('video');
+  const tocar = () => { const p = video.play(); if (p) p.catch(() => {}); };
+  // só toca quando aparece na tela (economiza dados de quem não rola até ele)
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) tocar(); else if (video.muted) video.pause(); }), { threshold: 0.4 }).observe(box);
+  } else tocar();
+  box.addEventListener('click', () => {
+    if (video.muted) {
+      video.muted = false; video.loop = false; video.currentTime = 0; tocar();
+      box.classList.add('com-som');
+      video.dispatchEvent(new Event('vsl-som'));
+    } else if (video.paused) tocar(); else video.pause();
+  });
+}
+
 // ---------- sinais de interesse para o pixel ----------
 function ligarSinais() {
   if (!window.fbq) return;
-  // assistiu o vídeo da página
-  const video = document.querySelector('video');
-  if (video) video.addEventListener('play', () => fbq('trackCustom', 'AssistiuVideo'), { once: true });
+  // assistiu o vídeo da página (ele começa sozinho e mudo; conta quando a pessoa toca para ouvir)
+  const video = document.querySelector('.vsl video');
+  if (video) video.addEventListener('vsl-som', () => fbq('trackCustom', 'AssistiuVideo'), { once: true });
   // leu até a oferta
   const oferta = $('oferta');
   if (oferta && 'IntersectionObserver' in window) {
@@ -288,5 +306,6 @@ if ($('demo')) { renderChips(); montar(); } // o checklist de teste saiu da pág
 ligarCheckout();
 ligarEscolha();
 ligarEsteiras();
+ligarVsl();
 ligarSinais();
 ligarBarra();
