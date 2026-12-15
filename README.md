@@ -12,6 +12,7 @@ mas o cuidado é o da vida real: um checklist diário que muda conforme a espéc
 - **Notificações**: lembrete às 18h e 20h se o checklist não estiver completo, e uma dica a cada 2 horas das 8h às 20h. Chegam com o app fechado (push).
 - **Vet IA (Dra. Pena)**: chat com o Claude, orientado como especialista em aves, que sabe a espécie, o nome, as pesagens e o checklist do dia.
 - **Aprender**: aulas (com vídeo do YouTube opcional), receitas e uma lista de perigos.
+- **Guia**: os 78 guias visuais em desenho (doenças, receitas e alimentação, brinquedos e ambiente, cuidados e espécies), com busca e filtros por categoria e espécie. Toque num guia para ver a página inteira, com zoom.
 
 ## Arquivos
 
@@ -19,6 +20,7 @@ mas o cuidado é o da vida real: um checklist diário que muda conforme a espéc
 |---|---|
 | `index.html`, `styles.css`, `app.js` | O app |
 | `shared/data.js` | **Conteúdo**: espécies, regras do checklist, dicas, aulas, receitas, perigos |
+| `guia/catalogo.js`, `guia/paginas/` | Os 78 guias visuais da aba Guia (miniaturas no catálogo; a página inteira de cada guia é carregada só ao abrir) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA (instalação, offline, push) |
 | `api/vet.js` | IA veterinária (Claude) |
 | `api/push.js` | Guarda a inscrição de notificação e o progresso do dia |

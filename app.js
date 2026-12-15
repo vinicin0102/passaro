@@ -294,7 +294,7 @@ let onbStep = 'species';
 const onbDraft = { species: null, name: '', color: '' };
 
 function setTab(tab) {
-  if (!['home', 'vet', 'learn', 'profile'].includes(tab)) tab = 'home';
+  if (!['home', 'vet', 'learn', 'guia', 'profile'].includes(tab)) tab = 'home';
   currentTab = tab;
   for (const b of $tabbar.querySelectorAll('.tab')) b.classList.toggle('is-active', b.dataset.tab === tab);
   if (location.hash !== `#${tab}`) history.replaceState(null, '', `#${tab}`);
@@ -318,7 +318,7 @@ function render() {
   }
   $tabbar.hidden = false;
   $app.classList.remove('no-tabs');
-  ({ home: renderHome, vet: renderVet, learn: renderLearn, profile: renderProfile })[currentTab]();
+  ({ home: renderHome, vet: renderVet, learn: renderLearn, guia: renderGuia, profile: renderProfile })[currentTab]();
 }
 
 // ---------------------------------------------------------------------------
@@ -796,6 +796,146 @@ function learnClick(e) {
 }
 
 // ---------------------------------------------------------------------------
+// Guia: os 78 guias visuais (doenças, receitas, brinquedos, cuidados, espécies)
+// O catálogo (com miniaturas) e a página inteira de cada guia são carregados
+// sob demanda, para o app abrir leve.
+// ---------------------------------------------------------------------------
+let guiaCatalogo = null;
+let guiaCat = 'todos';
+let guiaEsp = 'todas';
+let guiaBusca = '';
+let guiaListaAtual = [];
+
+const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+async function renderGuia() {
+  if (currentTab !== 'guia') return;
+  if (!guiaCatalogo) {
+    $app.innerHTML = `
+      <header class="topbar"><div><h1>Guia</h1><div class="sub">78 guias visuais em desenho</div></div></header>
+      <div class="card" style="text-align:center;padding:28px">📖<br><strong>Carregando os guias…</strong></div>`;
+    try {
+      guiaCatalogo = await import('./guia/catalogo.js');
+    } catch {
+      if (currentTab === 'guia') {
+        $app.innerHTML = `
+          <header class="topbar"><div><h1>Guia</h1><div class="sub">78 guias visuais em desenho</div></div></header>
+          <div class="card stack"><strong>Não consegui carregar os guias.</strong>
+          <p class="small muted">Verifique sua internet e tente de novo.</p>
+          <button class="btn ghost" id="guia-retry">Tentar de novo</button></div>`;
+        document.getElementById('guia-retry').addEventListener('click', renderGuia);
+      }
+      return;
+    }
+    if (currentTab !== 'guia') return;
+  }
+  const { GUIA_CATEGORIAS, GUIA_ESPECIES } = guiaCatalogo;
+  $app.innerHTML = `
+    <header class="topbar"><div><h1>Guia</h1><div class="sub">78 guias visuais: doenças, receitas, brinquedos, cuidados e espécies</div></div></header>
+    <label class="guia-busca"><span aria-hidden="true">🔎</span>
+      <input class="input" id="guia-q" type="search" placeholder="Buscar um guia… ex.: sarna, farinhada, banho" value="${esc(guiaBusca)}" autocomplete="off" aria-label="Buscar um guia">
+    </label>
+    <div class="guia-chips" role="tablist" aria-label="Categoria">
+      <button class="guia-chip ${guiaCat === 'todos' ? 'is-active' : ''}" data-gcat="todos">Todos</button>
+      ${GUIA_CATEGORIAS.map((c) => `<button class="guia-chip ${guiaCat === c.id ? 'is-active' : ''}" data-gcat="${c.id}">${c.icon} ${esc(c.label)}</button>`).join('')}
+    </div>
+    <div class="guia-chips" role="tablist" aria-label="Espécie">
+      <button class="guia-chip esp ${guiaEsp === 'todas' ? 'is-active' : ''}" data-gesp="todas">Todas as espécies</button>
+      ${GUIA_ESPECIES.map((s) => `<button class="guia-chip esp ${guiaEsp === s.id ? 'is-active' : ''}" data-gesp="${s.id}">${esc(s.label)}</button>`).join('')}
+    </div>
+    <p class="small muted" id="guia-count" style="margin:2px 4px 10px"></p>
+    <div id="guia-list"></div>
+    <p class="disclaimer" style="margin-top:16px">⚠️ Os guias ajudam a reconhecer sinais e a cuidar melhor, mas não substituem o veterinário de aves. Viu sinais de doença? Procure atendimento hoje.</p>`;
+  document.getElementById('guia-q').addEventListener('input', (e) => { guiaBusca = e.target.value; updateGuiaList(); });
+  $app.querySelectorAll('[data-gcat]').forEach((b) => b.addEventListener('click', () => { guiaCat = b.dataset.gcat; renderGuia(); }));
+  $app.querySelectorAll('[data-gesp]').forEach((b) => b.addEventListener('click', () => { guiaEsp = b.dataset.gesp; renderGuia(); }));
+  updateGuiaList();
+}
+
+function guiaFiltrados() {
+  const q = semAcento(guiaBusca.trim());
+  return guiaCatalogo.GUIAS.filter((g) =>
+    (guiaCat === 'todos' || g.cat === guiaCat) &&
+    (guiaEsp === 'todas' || g.esp === guiaEsp || g.esp === 'geral') &&
+    (!q || semAcento(g.titulo).includes(q)));
+}
+
+function guiaCard(g) {
+  const esp = guiaCatalogo.GUIA_ESPECIES.find((s) => s.id === g.esp);
+  return `<button class="guia-card" data-guia="${g.id}">
+    <img src="${g.thumb}" alt="" loading="lazy">
+    <span class="guia-card-titulo">${esc(g.titulo)}</span>
+    <span class="guia-card-meta">${esp ? esc(esp.label) : 'Todas as espécies'}</span>
+  </button>`;
+}
+
+function updateGuiaList() {
+  const box = document.getElementById('guia-list');
+  if (!box) return;
+  const lista = guiaFiltrados();
+  guiaListaAtual = lista;
+  const count = document.getElementById('guia-count');
+  if (count) count.textContent = lista.length === 1 ? '1 guia' : `${lista.length} guias`;
+  if (!lista.length) {
+    box.innerHTML = '<div class="card" style="text-align:center;padding:24px">Nenhum guia encontrado.<br><span class="small muted">Tente outra palavra ou limpe os filtros.</span></div>';
+    return;
+  }
+  // Sem filtro de categoria, mostra separado por categoria.
+  if (guiaCat === 'todos' && !guiaBusca.trim()) {
+    box.innerHTML = guiaCatalogo.GUIA_CATEGORIAS.map((c) => {
+      const itens = lista.filter((g) => g.cat === c.id);
+      if (!itens.length) return '';
+      return `<h2 class="section-title">${c.icon} ${esc(c.label)} <span class="small muted">(${itens.length})</span></h2>
+        <div class="guia-grid">${itens.map(guiaCard).join('')}</div>`;
+    }).join('');
+  } else {
+    box.innerHTML = `<div class="guia-grid">${lista.map(guiaCard).join('')}</div>`;
+  }
+  box.querySelectorAll('[data-guia]').forEach((b) => b.addEventListener('click', () => openGuia(b.dataset.guia)));
+}
+
+async function openGuia(id) {
+  const g = guiaCatalogo.GUIAS.find((x) => x.id === id);
+  if (!g) return;
+  const cat = guiaCatalogo.GUIA_CATEGORIAS.find((c) => c.id === g.cat);
+  const esp = guiaCatalogo.GUIA_ESPECIES.find((s) => s.id === g.esp);
+  const idx = guiaListaAtual.findIndex((x) => x.id === id);
+  const anterior = idx > 0 ? guiaListaAtual[idx - 1] : null;
+  const proximo = idx >= 0 && idx < guiaListaAtual.length - 1 ? guiaListaAtual[idx + 1] : null;
+  openSheet(`<div class="sheet-body stack">
+    <div>
+      <h2>${esc(g.titulo)}</h2>
+      <p class="small muted">${cat ? `${cat.icon} ${esc(cat.label)}` : ''}${esp ? ` · ${esc(esp.label)}` : ' · Todas as espécies'} · Guia ${g.n} de 78</p>
+    </div>
+    <div class="guia-pagina" id="guia-pagina" title="Toque para ampliar">
+      <img id="guia-img" src="${g.thumb}" alt="Guia visual: ${esc(g.titulo)}">
+    </div>
+    <p class="tiny muted" style="text-align:center">Toque na imagem para ampliar e arraste para ler os detalhes.</p>
+    <div class="row between">
+      <button class="btn ghost small" id="guia-prev" ${anterior ? '' : 'disabled'}>← Anterior</button>
+      <button class="btn ghost small" id="guia-zoom">🔍 Ampliar</button>
+      <button class="btn ghost small" id="guia-next" ${proximo ? '' : 'disabled'}>Próximo →</button>
+    </div>
+  </div>`);
+  const pagina = document.getElementById('guia-pagina');
+  const img = document.getElementById('guia-img');
+  const zoomBtn = document.getElementById('guia-zoom');
+  const alternaZoom = () => {
+    const on = pagina.classList.toggle('zoomed');
+    zoomBtn.textContent = on ? '🔍 Reduzir' : '🔍 Ampliar';
+  };
+  pagina.addEventListener('click', alternaZoom);
+  zoomBtn.addEventListener('click', alternaZoom);
+  if (anterior) document.getElementById('guia-prev').addEventListener('click', () => openGuia(anterior.id));
+  if (proximo) document.getElementById('guia-next').addEventListener('click', () => openGuia(proximo.id));
+  try {
+    const mod = await import(`./guia/paginas/${g.id}.js`);
+    if (document.getElementById('guia-img') === img) img.src = mod.default;
+  } catch { /* fica a miniatura, que já dá para ler ampliando */ }
+}
+
+
+// ---------------------------------------------------------------------------
 // Perfil
 // ---------------------------------------------------------------------------
 let installEvent = null;
@@ -1073,7 +1213,7 @@ document.addEventListener('visibilitychange', () => {
 // Início
 // ===========================================================================
 const initialTab = location.hash.slice(1);
-if (['home', 'vet', 'learn', 'profile'].includes(initialTab)) currentTab = initialTab;
+if (['home', 'vet', 'learn', 'guia', 'profile'].includes(initialTab)) currentTab = initialTab;
 for (const b of $tabbar.querySelectorAll('.tab')) b.classList.toggle('is-active', b.dataset.tab === currentTab);
 render();
 syncServer();
