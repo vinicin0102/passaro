@@ -4,6 +4,7 @@ export const SECOES = [
   { id: 'dor', sel: '.dor', nome: 'A dor' },
   { id: 'guia', sel: '.guia', nome: 'O que tem no guia' },
   { id: 'recursos', sel: '.recursos', nome: 'Artes do guia (esteira)' },
+  { id: 'provas', sel: '.provas', nome: 'Provas sociais' },
   { id: 'oferta', sel: '.oferta', nome: 'Planos' },
   { id: 'faq', sel: '.faq', nome: 'Perguntas' },
   { id: 'fim', sel: '.fim', nome: 'Chamada final' },
