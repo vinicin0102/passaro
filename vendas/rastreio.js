@@ -234,7 +234,7 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', () => {
   if (indoProFunil) { evento('saiu', 'Foi para o funil Montar meu app'); enviar(true); return; }
-  if (indoPagarGuia || resumo.etapa === 'f-pagar') { resumo.saiu = true; evento('saiu', 'Saiu para o pagamento (PerfectPay)'); enviar(true); return; }
+  if (indoPagarGuia || resumo.etapa === 'f-pagar') { resumo.saiu = true; evento('saiu', 'Saiu para o pagamento (Cakto)'); enviar(true); return; }
   resumo.saiu = true;
   evento('saiu', NO_FUNIL ? `Saiu do funil em: ${nomeDe(resumo.etapa).replace('Funil · ', '')}` : `Saiu da página em: ${nomeDe(resumo.secao)}`, NO_FUNIL ? undefined : resumo.pct);
   enviar(true);
