@@ -1,11 +1,11 @@
 // Piu · página de vendas
 import { getSpecies, buildChecklist } from '/shared/data.js';
 
-// Dois planos, cada um direto no seu checkout da Cakto: o Completo (R$ 27,90)
+// Dois planos, cada um direto no seu checkout da PerfectPay: o Completo (R$ 27,90)
 // e o Só o guia (R$ 17,90), que antes pede a espécie.
 // Os parâmetros da URL (utm_*, fbclid...) seguem junto, até o checkout.
-const CHECKOUT_COMPLETO = 'https://pay.cakto.com.br/kkiadk3'; // plano Completo, R$ 27,90
-const CHECKOUT_GUIA = 'https://pay.cakto.com.br/6sx39z8_1449922'; // plano Só o guia, R$ 17,90
+const CHECKOUT_COMPLETO = 'https://go.perfectpay.com.br/PPU38CQIGR2'; // plano Completo, R$ 27,90
+const CHECKOUT_GUIA = 'https://go.perfectpay.com.br/PPU38CQIGR4'; // plano Só o guia, R$ 17,90
 
 const CHIPS = ['calopsita', 'periquito', 'agapornis', 'canario', 'papagaio', 'ringneck', 'mandarim', 'jandaia'];
 const SHORT_NAME = { periquito: 'Periquito', papagaio: 'Papagaio', jandaia: 'Jandaia' };
@@ -168,7 +168,7 @@ function atualizar(acabouDeMarcar = false) {
 function ligarCheckout() {
   document.querySelectorAll('[data-completo]').forEach((a) => {
     a.href = comUtm(CHECKOUT_COMPLETO).toString();
-    // Meta Pixel: o InitiateCheckout é disparado pela própria Cakto ao abrir o checkout
+    // Meta Pixel: o InitiateCheckout é disparado pela própria PerfectPay ao abrir o checkout
     a.addEventListener('click', () => { if (window.fbq) fbq('trackCustom', 'ClicouPagar', { plano: 'completo', value: 27.90, currency: 'BRL' }); });
   });
 }
