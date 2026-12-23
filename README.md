@@ -14,6 +14,8 @@ mas o cuidado é o da vida real: um checklist diário que muda conforme a espéc
 - **Aprender**: aulas (com vídeo do YouTube opcional), receitas e uma lista de perigos.
 - **Guia**: os 78 guias visuais em desenho (doenças, receitas e alimentação, brinquedos e ambiente, cuidados e espécies), com busca e filtros por categoria e espécie. Toque num guia para ver a página inteira, com zoom.
 
+- **Guias extras** (na aba Guia): os 4 order bumps do checkout, com página própria em `extras/`: emergência, filhotes e papinha, 30 brincadeiras e adaptação e confiança.
+
 ## Arquivos
 
 | Arquivo | Para quê |

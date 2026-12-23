@@ -1,5 +1,5 @@
 import {
-  SPECIES, getSpecies, buildChecklist, CATEGORIES, LESSONS, RECIPES, DANGERS, notificationFor,
+  SPECIES, getSpecies, buildChecklist, CATEGORIES, LESSONS, RECIPES, DANGERS, EXTRAS, notificationFor,
 } from './shared/data.js';
 
 // ===========================================================================
@@ -837,6 +837,7 @@ async function renderGuia() {
     </label>
     <div class="guia-chips" role="tablist" aria-label="Categoria">
       <button class="guia-chip ${guiaCat === 'todos' ? 'is-active' : ''}" data-gcat="todos">Todos</button>
+      <button class="guia-chip ${guiaCat === 'extras' ? 'is-active' : ''}" data-gcat="extras">⭐ Guias extras</button>
       ${GUIA_CATEGORIAS.map((c) => `<button class="guia-chip ${guiaCat === c.id ? 'is-active' : ''}" data-gcat="${c.id}">${c.icon} ${esc(c.label)}</button>`).join('')}
     </div>
     <div class="guia-chips" role="tablist" aria-label="Espécie">
@@ -869,27 +870,47 @@ function guiaCard(g) {
   </button>`;
 }
 
+// Guias extras (order bumps): páginas completas em /extras/<id>/
+function extrasFiltrados() {
+  if (guiaCat !== 'todos' && guiaCat !== 'extras') return [];
+  const q = semAcento(guiaBusca.trim());
+  return EXTRAS.filter((x) => !q || semAcento(`${x.title} ${x.sub} ${x.busca}`).includes(q));
+}
+
+function extrasHTML(extras) {
+  if (!extras.length) return '';
+  return `<h2 class="section-title">⭐ Guias extras <span class="small muted">(${extras.length})</span></h2>
+    <div class="guia-grid">${extras.map((x) => `<a class="guia-card extra-card" href="/extras/${x.id}/">
+      <img src="/extras/capas/${x.id}.webp" alt="" width="430" height="640">
+      <span class="guia-card-titulo">${esc(x.title)}</span>
+      <span class="guia-card-meta">${esc(x.sub)}</span>
+    </a>`).join('')}</div>`;
+}
+
 function updateGuiaList() {
   const box = document.getElementById('guia-list');
   if (!box) return;
   const lista = guiaFiltrados();
   guiaListaAtual = lista;
+  const extras = extrasFiltrados();
+  const total = lista.length + extras.length;
   const count = document.getElementById('guia-count');
-  if (count) count.textContent = lista.length === 1 ? '1 guia' : `${lista.length} guias`;
-  if (!lista.length) {
+  if (count) count.textContent = total === 1 ? '1 guia' : `${total} guias`;
+  if (!total) {
     box.innerHTML = '<div class="card" style="text-align:center;padding:24px">Nenhum guia encontrado.<br><span class="small muted">Tente outra palavra ou limpe os filtros.</span></div>';
     return;
   }
   // Sem filtro de categoria, mostra separado por categoria.
   if (guiaCat === 'todos' && !guiaBusca.trim()) {
-    box.innerHTML = guiaCatalogo.GUIA_CATEGORIAS.map((c) => {
+    box.innerHTML = extrasHTML(extras) + guiaCatalogo.GUIA_CATEGORIAS.map((c) => {
       const itens = lista.filter((g) => g.cat === c.id);
       if (!itens.length) return '';
       return `<h2 class="section-title">${c.icon} ${esc(c.label)} <span class="small muted">(${itens.length})</span></h2>
         <div class="guia-grid">${itens.map(guiaCard).join('')}</div>`;
     }).join('');
   } else {
-    box.innerHTML = `<div class="guia-grid">${lista.map(guiaCard).join('')}</div>`;
+    const visuais = lista.length ? `<div class="guia-grid">${lista.map(guiaCard).join('')}</div>` : '';
+    box.innerHTML = extras.length ? `${extrasHTML(extras)}${visuais ? `<h2 class="section-title">Guias visuais</h2>${visuais}` : ''}` : visuais;
   }
   box.querySelectorAll('[data-guia]').forEach((b) => b.addEventListener('click', () => openGuia(b.dataset.guia)));
 }

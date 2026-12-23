@@ -4,7 +4,7 @@ param([int]$Port = 5173)
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $mime = @{
   '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.css' = 'text/css; charset=utf-8'
-  '.json' = 'application/json'; '.webmanifest' = 'application/manifest+json'; '.svg' = 'image/svg+xml'; '.png' = 'image/png'
+  '.json' = 'application/json'; '.webmanifest' = 'application/manifest+json'; '.svg' = 'image/svg+xml'; '.png' = 'image/png'; '.webp' = 'image/webp'
 }
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
@@ -20,7 +20,7 @@ while ($listener.IsListening) {
       $bytes = [Text.Encoding]::UTF8.GetBytes('{"error":"API indisponível no servidor local. Publique na Vercel para usar a IA e o push."}')
       $res.ContentType = 'application/json; charset=utf-8'
     } else {
-      if ($path -eq '/') { $path = '/index.html' }
+      if ($path.EndsWith('/')) { $path += 'index.html' }
       $file = [IO.Path]::GetFullPath((Join-Path $root $path.TrimStart('/')))
       if (-not $file.StartsWith($root) -or -not (Test-Path $file -PathType Leaf)) {
         $res.StatusCode = 404; $bytes = [Text.Encoding]::UTF8.GetBytes('404')

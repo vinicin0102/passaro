@@ -510,3 +510,14 @@ export const DANGERS = [
   { name: 'Teflon superaquecido', why: 'A fumaça de panela antiaderente quente demais pode matar uma ave em minutos.' },
   { name: 'Aromatizadores, velas e sprays', why: 'O sistema respiratório das aves é muito sensível a partículas e perfumes.' },
 ];
+
+// ---------------------------------------------------------------------------
+// Guias extras (os order bumps do checkout). Aparecem na aba Guia do app.
+// O conteúdo de cada um fica em extras/<id>/index.html
+// ---------------------------------------------------------------------------
+export const EXTRAS = [
+  { id: 'emergencia', title: 'Guia de Emergência das Aves', sub: 'O que fazer nos primeiros minutos', busca: 'socorro sangramento fumaça ovo preso transporte kit perigo' },
+  { id: 'filhotes', title: 'Filhotes e Papinha', sub: 'Temperatura, papinha e desmame', busca: 'filhote seringa ninho peso desmame alimentar' },
+  { id: 'brinquedos', title: '30 Brincadeiras e Enriquecimento Ambiental', sub: 'Feitas com o que você tem em casa', busca: 'brinquedo brinquedos caseiros tédio forrageamento penas' },
+  { id: 'adaptacao', title: 'Guia de Adaptação e Confiança', sub: 'Da chegada em casa até subir no dedo', busca: 'mansa amansar medo morde mordida criança visita treino dedo carinho' },
+];
