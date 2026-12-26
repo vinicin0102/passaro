@@ -292,3 +292,6 @@ sup { font-size: .6em; line-height: 0; }
 .provas-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 760px; margin: 26px auto 0; padding: 0 18px; }
 .provas-grade img { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 18px 34px -18px rgba(22, 69, 47, .45); }
 @media (max-width: 520px) { .provas-grade { grid-template-columns: 1fr; max-width: 420px; } }
+
+/* biografia da Dra. Júlia no lugar da VSL, com o mockup logo abaixo */
+.bio-julia { display: block; width: 100%; max-width: 460px; height: auto; margin: 24px auto 0; border-radius: 26px; box-shadow: 0 24px 50px -24px rgba(22, 69, 47, .6); }
