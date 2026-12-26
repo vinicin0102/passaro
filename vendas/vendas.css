@@ -301,3 +301,6 @@ sup { font-size: .6em; line-height: 0; }
 .bio-mockup .bio-julia, .bio-mockup .mockup { width: 100%; max-width: none; margin: 0; }
 .bio-mockup .mockup { border-radius: 26px; box-shadow: 0 24px 50px -24px rgba(22, 69, 47, .6); }
 @media (max-width: 520px) { .bio-mockup { gap: 10px; } .bio-mockup .bio-julia, .bio-mockup .mockup { border-radius: 16px; } }
+
+/* imagem unica: biografia + mockup */
+.bio-mockup-img { display: block; width: min(94vw, 780px); height: auto; margin: 24px 0 0 50%; transform: translateX(-50%); border-radius: 26px; box-shadow: 0 24px 50px -24px rgba(22, 69, 47, .6); }
