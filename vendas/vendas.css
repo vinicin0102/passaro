@@ -295,3 +295,9 @@ sup { font-size: .6em; line-height: 0; }
 
 /* biografia da Dra. Júlia no lugar da VSL, com o mockup logo abaixo */
 .bio-julia { display: block; width: 100%; max-width: 460px; height: auto; margin: 24px auto 0; border-radius: 26px; box-shadow: 0 24px 50px -24px rgba(22, 69, 47, .6); }
+
+/* biografia e mockup lado a lado no topo */
+.bio-mockup { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; width: min(94vw, 760px); margin: 24px 0 0 50%; transform: translateX(-50%); }
+.bio-mockup .bio-julia, .bio-mockup .mockup { width: 100%; max-width: none; margin: 0; }
+.bio-mockup .mockup { border-radius: 26px; box-shadow: 0 24px 50px -24px rgba(22, 69, 47, .6); }
+@media (max-width: 520px) { .bio-mockup { gap: 10px; } .bio-mockup .bio-julia, .bio-mockup .mockup { border-radius: 16px; } }
